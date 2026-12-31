@@ -1,0 +1,27 @@
+[package]
+name = "nucleo"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+publish.workspace = true
+
+[lints]
+workspace = true
+
+[dependencies]
+aes-gcm = { version = "0.11", features = ["zeroize"] }
+base64 = "0.23"
+chrono = { version = "0.4", default-features = false, features = ["clock", "std"] }
+csv = "1.4"
+getrandom = "0.4"
+pbkdf2 = { version = "0.13", features = ["sha2"] }
+rusqlite = { version = "0.44", features = ["bundled"] }
+serde = { version = "1", features = ["derive"] }
+serde_json = { version = "1", features = ["raw_value"] }
+thiserror = "2"
+uuid = { version = "1", features = ["v4", "v5", "v7"] }
+zeroize = "1"
+
+[dev-dependencies]
+sha2 = "0.11"
+tempfile = "3"

@@ -1,0 +1,270 @@
+import { ScrollView } from "std-widgets.slint";
+import { Tema } from "tema.slint";
+import { Boton, TipoBoton, Campo, Casilla, Segmentos, Cuadricula, Etiqueta, Apoyo, Capas } from "comun.slint";
+
+// Los formularios son datos: Rust decide qué campos hay, los lee, los valida y muestra lo interpretado.
+export enum ClaseCampo { campo, parrafo, secreto, casilla, buscador, segmentos, seccion, boton, nota, imagen }
+export struct Opcion { texto: string, detalle: string }
+export struct CampoForm {
+    id: string, clase: ClaseCampo, etiqueta: string, valor: string, pista: string,
+    ayuda: string, error: string, ancho: float,
+    marcada: bool, elegido: int, libre: bool, dinero: bool, columnas: int, segmentos: [string], opciones: [Opcion],
+    imagen: image,
+}
+export struct FilaForm { campos: [CampoForm], solo-botones: bool }
+
+// Una opción elegida con las flechas pide quedar a la vista. Posiciones absolutas en la ventana.
+export global ALaVista { in-out property <length> arriba; in-out property <length> alto; in-out property <int> turno; }
+
+export global Formularios {
+    callback cambiado(int, int);                 // fila, columna; el valor ya está en el modelo
+    callback entro(int, int);
+    callback salio(int, int);
+    callback opcion(int, int, int);              // fila, columna, opción elegida
+    callback accion(string);                     // botones dentro del formulario
+    callback aceptar();
+    callback cerrar();
+}
+
+component Buscador inherits VerticalLayout {
+    in property <string> etiqueta;
+    in-out property <string> texto <=> c.texto;
+    in property <string> pista;
+    in property <string> ayuda;
+    in property <string> error;
+    in property <[Opcion]> opciones;
+    in property <int> capa;
+    // Con texto libre, Enter no elige nada hasta que ella baja a una sugerencia.
+    in property <bool> libre;
+    property <int> primera: root.libre ? -1 : 0;
+    property <int> marcada: root.primera;
+    property <bool> abierta: true;          // Esc cierra la lista; escribir la vuelve a abrir
+    property <bool> mostrar: root.abierta && root.opciones.length > 0;
+    public function enfocar() { c.enfocar(); }
+    callback cambiado();
+    callback elegir(int);
+    alignment: start;
+    spacing: 4px;
+    c := Campo {
+        etiqueta: root.etiqueta; pista: root.pista; ayuda: root.ayuda; error: root.error; capa: root.capa;
+        cambiado => { root.marcada = root.primera; root.abierta = true; root.cambiado(); }
+        aceptado => { if (root.mostrar && root.marcada >= 0) { root.elegir(root.marcada); } }
+        tecla(e) => {
+            if (root.mostrar) {
+                if (e.text == Key.Escape) { root.abierta = false; return true; }
+                if (e.text == Key.DownArrow) { root.marcada = min(root.marcada + 1, root.opciones.length - 1); return true; }
+                if (e.text == Key.UpArrow) { root.marcada = max(root.marcada - 1, root.primera); return true; }
+            }
+            false
+        }
+    }
+    if root.mostrar: Rectangle {
+        border-radius: Tema.radio;
+        border-width: 1px;
+        border-color: Tema.borde-campo;
+        background: Tema.superficie;
+        clip: true;
+        accessible-role: list;
+        VerticalLayout {
+            padding: 1px;
+            for o[i] in root.opciones: Rectangle {
+                height: 36px;
+                background: t.pressed ? Tema.presionado : i == root.marcada ? Tema.elegido : t.has-hover ? Tema.encima : transparent;
+                accessible-role: list-item;
+                accessible-label: o.texto + " " + o.detalle;
+                accessible-item-selected: i == root.marcada;
+                accessible-enabled: root.capa == Capas.actual;
+                accessible-action-default => { if (root.capa == Capas.actual) { root.elegir(i); } }
+                HorizontalLayout {
+                    padding-left: 11px; padding-right: 11px; spacing: 12px;
+                    Text { text: o.texto; font-size: Tema.cuerpo; color: Tema.tinta; overflow: elide; vertical-alignment: center; horizontal-stretch: 1; min-width: 40px; }
+                    Text { text: o.detalle; font-size: Tema.apoyo; color: Tema.suave; vertical-alignment: center; horizontal-stretch: 0; }
+                }
+                t := TouchArea { mouse-cursor: pointer; clicked => { root.elegir(i); } }
+            }
+        }
+    }
+}
+
+export component CuerpoFormulario inherits VerticalLayout {
+    in property <[FilaForm]> filas;
+    in property <int> capa;
+    in property <bool> enter-acepta;        // solo en diálogos; en el editor se guarda con Ctrl+S
+    in property <int> pedir-foco;           // cada cambio devuelve el foco al primer campo
+    spacing: 16px;
+    alignment: start;
+    for fila[f] in root.filas: HorizontalLayout {
+        spacing: 12px;
+        alignment: fila.solo-botones ? start : stretch;
+        for c[k] in fila.campos: VerticalLayout {
+            horizontal-stretch: c.ancho;
+            // Los campos reparten el ancho por `ancho`; una fila de botones va junta a la izquierda.
+            preferred-width: fila.solo-botones ? self.min-width : 0px;
+            alignment: start;
+            if c.clase == ClaseCampo.campo || c.clase == ClaseCampo.parrafo || c.clase == ClaseCampo.secreto: Campo {
+                etiqueta: c.etiqueta; texto <=> c.valor; pista: c.pista; ayuda: c.ayuda; error: c.error; capa: root.capa;
+                varias-lineas: c.clase == ClaseCampo.parrafo;
+                secreto: c.clase == ClaseCampo.secreto;
+                dinero: c.dinero;
+                entro => { Formularios.entro(f, k); }
+                salio => { Formularios.salio(f, k); }
+                cambiado => { Formularios.cambiado(f, k); }
+                aceptado => { if (root.enter-acepta) { Formularios.aceptar(); } }
+                property <int> pedido: root.pedir-foco;
+                changed pedido => { if (f == 0 && k == 0) { self.enfocar(); } }
+                init => { if (f == 0 && k == 0) { self.enfocar(); } }
+            }
+            if c.clase == ClaseCampo.buscador: Buscador {
+                libre: c.libre;
+                etiqueta: c.etiqueta; texto <=> c.valor; pista: c.pista; ayuda: c.ayuda; error: c.error; opciones: c.opciones; capa: root.capa;
+                cambiado => { Formularios.cambiado(f, k); }
+                elegir(i) => { Formularios.opcion(f, k, i); }
+                property <int> pedido: root.pedir-foco;
+                changed pedido => { if (f == 0 && k == 0) { self.enfocar(); } }
+                init => { if (f == 0 && k == 0) { self.enfocar(); } }
+            }
+            if c.clase == ClaseCampo.casilla: VerticalLayout {
+                padding-top: c.pista == "alineado" ? 28px : 0px;
+                Casilla {
+                    texto: c.etiqueta; marcada <=> c.marcada; capa: root.capa;
+                cambiada => { Formularios.cambiado(f, k); }
+                }
+            }
+            if c.clase == ClaseCampo.segmentos: VerticalLayout {
+                spacing: 4px;
+                if c.etiqueta != "": Etiqueta { text: c.etiqueta; }
+                if c.columnas == 0: HorizontalLayout {
+                    alignment: start;
+                    Segmentos { opciones: c.segmentos; etiqueta: c.etiqueta; elegido <=> c.elegido; capa: root.capa; cambiado => { Formularios.cambiado(f, k); } }
+                }
+                if c.columnas > 0: Cuadricula {
+                    mostrar(y, alto) => { ALaVista.arriba = y; ALaVista.alto = alto; ALaVista.turno += 1; }
+                    opciones: c.segmentos; columnas: c.columnas; etiqueta: c.etiqueta; elegido <=> c.elegido; capa: root.capa; cambiado => { Formularios.cambiado(f, k); } }
+            }
+            if c.clase == ClaseCampo.seccion: VerticalLayout {
+                padding-top: 12px;
+                Text { text: c.etiqueta; font-size: 18px; font-weight: 600; color: Tema.tinta; wrap: word-wrap; }
+            }
+            if c.clase == ClaseCampo.nota: Apoyo { text: c.etiqueta; color: c.error != "" ? Tema.alerta : Tema.suave; }
+            // A su tamaño y sin suavizar: es un código que lee una cámara.
+            if c.clase == ClaseCampo.imagen: HorizontalLayout {
+                alignment: center;
+                Image {
+                    source: c.imagen;
+                    width: c.imagen.width * 1px;
+                    height: c.imagen.height * 1px;
+                    image-rendering: pixelated;
+                    accessible-role: image;
+                    accessible-label: "Código para conectar el celular";
+                }
+            }
+            // Junto a campos no reserva ancho: si no, correría las columnas.
+            if c.clase == ClaseCampo.boton && !fila.solo-botones: Rectangle {
+                min-width: 0px;
+                height: (c.pista == "alineado" ? 24px : 0px) + Tema.alto-control;
+                Boton {
+                    x: 0px; y: parent.height - self.height;
+                    width: self.min-width;
+                    texto: c.etiqueta; tipo: c.marcada ? TipoBoton.secundario : TipoBoton.discreto; capa: root.capa; pulsado => { Formularios.accion(c.id); }
+                }
+            }
+            if c.clase == ClaseCampo.boton && fila.solo-botones: VerticalLayout {
+                HorizontalLayout {
+                    alignment: start;
+                    Boton { texto: c.etiqueta; tipo: c.marcada ? TipoBoton.secundario : TipoBoton.discreto; capa: root.capa; pulsado => { Formularios.accion(c.id); } }
+                }
+            }
+        }
+    }
+}
+
+// Diálogo único de la app. Entra con una transición corta y sale al instante.
+export component Dialogo inherits Rectangle {
+    in property <string> titulo;
+    in property <string> texto;
+    in property <[FilaForm]> filas;
+    in property <string> aceptar;
+    in property <string> cancelar: "Cancelar";
+    in property <bool> peligro;
+    in property <bool> sin-movimiento;
+    in property <length> ancho: 520px;
+    in property <bool> ocupado;
+    // Márgenes chicos, para que un dibujo grande quepa en la ventana mínima.
+    in property <bool> compacto;
+    property <bool> dentro: false;
+    background: #0B111999;
+    accessible-role: groupbox;
+    accessible-label: root.titulo;
+    // El diálogo toma el foco siempre; si el primer control es un campo, este se lo pide después.
+    init => { self.dentro = true; foco.focus(); }
+    // Un diálogo puede abrir otro sin que este componente se vuelva a crear.
+    property <int> pedir-foco;
+    // Si ya se está cerrando no pide el foco: iría a parar a la barra lateral.
+    changed filas => { if (Capas.actual == 1) { foco.focus(); root.pedir-foco += 1; } }
+    // Se quitó una fila que quizá tenía el foco.
+    in property <int> recuperar;
+    changed recuperar => { if (Capas.actual == 1) { foco.focus(); } }
+    changed ocupado => { if (!root.ocupado && Capas.actual == 1) { foco.focus(); } }
+    TouchArea { scroll-event(e) => { accept } }
+    foco := FocusScope {
+        focus-on-tab-navigation: false;
+        key-pressed(e) => {
+            // Una tecla mantenida no acepta ni cierra.
+            if (e.repeat && (e.text == Key.Return || e.text == Key.Escape
+                || (e.modifiers.control && (e.text == "s" || e.text == "S")))) { return accept; }
+            if (e.text == Key.Escape) { Formularios.cerrar(); return accept; }
+            if (e.modifiers.control && (e.text == "s" || e.text == "S")) { Formularios.aceptar(); return accept; }
+            if (e.text == Key.Return) { Formularios.aceptar(); return accept; }
+            // Nada pasa a los atajos de la ventana mientras el diálogo está abierto.
+            e.text == Key.Tab || e.text == Key.Backtab ? reject : accept
+        }
+        panel := Rectangle {
+            width: min(root.ancho, root.width - 48px);
+            height: min(contenido.preferred-height + 1px, root.height - (root.compacto ? 16px : 48px));
+            // Solo se anima el desfase: si se animara `y`, un formulario largo entraría desde lejos.
+            property <length> desfase: root.dentro || root.sin-movimiento ? 0px : 8px;
+            y: (parent.height - self.height) / 2 + self.desfase;
+            opacity: root.dentro || root.sin-movimiento ? 1 : 0;
+            animate desfase, opacity { duration: root.sin-movimiento ? 0ms : 200ms; easing: cubic-bezier(0.23, 1, 0.32, 1); }
+            border-radius: 12px;
+            background: Tema.superficie;
+            border-width: Tema.oscuro ? 1px : 0px;
+            border-color: Tema.linea;
+            clip: true;
+            contenido := VerticalLayout {
+                VerticalLayout {
+                    padding: root.compacto ? 16px : 24px; padding-bottom: root.compacto ? 8px : 16px; spacing: 8px;
+                    vertical-stretch: 0;
+                    Text { text: root.titulo; font-size: 20px; font-weight: 600; color: Tema.tinta; wrap: word-wrap; }
+                    if root.texto != "": Text { text: root.texto; font-size: Tema.cuerpo; color: Tema.suave; wrap: word-wrap; }
+                }
+                if root.filas.length > 0: sv := ScrollView {
+                    property <int> turno: ALaVista.turno;
+                    changed turno => {
+                        if (ALaVista.arriba < self.absolute-position.y) {
+                            self.content-y += self.absolute-position.y - ALaVista.arriba;
+                        } else if (ALaVista.arriba + ALaVista.alto > self.absolute-position.y + self.visible-height) {
+                            self.content-y -= ALaVista.arriba + ALaVista.alto - self.absolute-position.y - self.visible-height;
+                        }
+                    }
+                    preferred-height: cuerpo.preferred-height;
+                    min-height: min(cuerpo.preferred-height, 120px);
+                    content-width: self.visible-width;
+                    content-height: cuerpo.preferred-height;
+                    cuerpo := CuerpoFormulario {
+                        width: parent.visible-width;
+                        padding-left: 24px; padding-right: 24px; padding-bottom: 8px; padding-top: 4px;
+                        filas: root.filas; capa: 1; pedir-foco: root.pedir-foco; enter-acepta: true;
+                    }
+                }
+                HorizontalLayout {
+                    padding: root.compacto ? 16px : 24px; padding-top: root.compacto ? 8px : 16px; spacing: 12px;
+                    alignment: end;
+                    vertical-stretch: 0;
+                    if root.cancelar != "": Boton { texto: root.cancelar; capa: 1; pulsado => { Formularios.cerrar(); } }
+                    if root.aceptar != "": Boton { texto: root.aceptar; capa: 1; tipo: root.peligro ? TipoBoton.peligro : TipoBoton.principal; pulsado => { Formularios.aceptar(); } }
+                }
+            }
+        }
+    }
+}

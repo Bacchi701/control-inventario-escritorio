@@ -1,0 +1,999 @@
+{
+  "mezcla": [
+    {
+      "nombre": "campos distintos de una clienta en dos equipos: se conservan ambos",
+      "entrada": {
+        "equipo": "cccccccc-0000-7000-8000-000000000003",
+        "ultimo": null,
+        "recepciones": [
+          {"ahora": 1798100001000, "operaciones": [
+            {"v":1,"op_id":"09000000-0000-7000-8000-000000000001","equipo":"aaaaaaaa-0000-7000-8000-000000000001","reloj":"1798100000000-0000-aaaaaaaa-0000-7000-8000-000000000001","tabla":"clienta","id":"c1000000-0000-7000-8000-000000000001","campos":{"nombre":"Ana","telefono":"","medidas":"","notas":"","archivada":0,"creado_en":1798100000000}},
+            {"v":1,"op_id":"09000000-0000-7000-8000-000000000002","equipo":"aaaaaaaa-0000-7000-8000-000000000001","reloj":"1798100000020-0000-aaaaaaaa-0000-7000-8000-000000000001","tabla":"clienta","id":"c1000000-0000-7000-8000-000000000001","campos":{"telefono":"111"}},
+            {"v":1,"op_id":"09000000-0000-7000-8000-000000000003","equipo":"bbbbbbbb-0000-7000-8000-000000000002","reloj":"1798100000010-0000-bbbbbbbb-0000-7000-8000-000000000002","tabla":"clienta","id":"c1000000-0000-7000-8000-000000000001","campos":{"notas":"Prefiere la tarde"}}
+          ]}
+        ]
+      },
+      "esperado": {
+        "tablas": {
+          "clienta": [
+            {"id":"c1000000-0000-7000-8000-000000000001","nombre":"Ana","telefono":"111","medidas":"","notas":"Prefiere la tarde","archivada":0,"creado_en":1798100000000}
+          ]
+        },
+        "vigentes": {"mov_stock":[],"mov_dinero":[]},
+        "no_aplicadas": [],
+        "conflictos": [],
+        "reloj": "1798100000020-0000-aaaaaaaa-0000-7000-8000-000000000001"
+      }
+    },
+    {
+      "nombre": "mismo campo en dos equipos: gana el mayor reloj aunque llegue antes",
+      "entrada": {
+        "equipo": "cccccccc-0000-7000-8000-000000000003",
+        "ultimo": null,
+        "recepciones": [
+          {"ahora": 1798100001000, "operaciones": [
+            {"v":1,"op_id":"09000000-0000-7000-8000-000000000004","equipo":"aaaaaaaa-0000-7000-8000-000000000001","reloj":"1798100000000-0000-aaaaaaaa-0000-7000-8000-000000000001","tabla":"clienta","id":"c1000000-0000-7000-8000-000000000001","campos":{"nombre":"Ana","telefono":"","medidas":"","notas":"","archivada":0,"creado_en":1798100000000}},
+            {"v":1,"op_id":"09000000-0000-7000-8000-000000000005","equipo":"bbbbbbbb-0000-7000-8000-000000000002","reloj":"1798100000050-0000-bbbbbbbb-0000-7000-8000-000000000002","tabla":"clienta","id":"c1000000-0000-7000-8000-000000000001","campos":{"telefono":"222"}}
+          ]},
+          {"ahora": 1798100001000, "operaciones": [
+            {"v":1,"op_id":"09000000-0000-7000-8000-000000000006","equipo":"aaaaaaaa-0000-7000-8000-000000000001","reloj":"1798100000010-0000-aaaaaaaa-0000-7000-8000-000000000001","tabla":"clienta","id":"c1000000-0000-7000-8000-000000000001","campos":{"telefono":"111","notas":"x"}}
+          ]}
+        ]
+      },
+      "esperado": {
+        "tablas": {
+          "clienta": [
+            {"id":"c1000000-0000-7000-8000-000000000001","nombre":"Ana","telefono":"222","medidas":"","notas":"x","archivada":0,"creado_en":1798100000000}
+          ]
+        },
+        "vigentes": {"mov_stock":[],"mov_dinero":[]},
+        "no_aplicadas": [],
+        "conflictos": [],
+        "reloj": "1798100000050-0000-bbbbbbbb-0000-7000-8000-000000000002"
+      }
+    },
+    {
+      "nombre": "mismo milisegundo y contador: decide el identificador del equipo",
+      "entrada": {
+        "equipo": "cccccccc-0000-7000-8000-000000000003",
+        "ultimo": null,
+        "recepciones": [
+          {"ahora": 1798100001000, "operaciones": [
+            {"v":1,"op_id":"09000000-0000-7000-8000-000000000007","equipo":"aaaaaaaa-0000-7000-8000-000000000001","reloj":"1798100000000-0000-aaaaaaaa-0000-7000-8000-000000000001","tabla":"clienta","id":"c1000000-0000-7000-8000-000000000001","campos":{"nombre":"Ana","telefono":"","medidas":"","notas":"","archivada":0,"creado_en":1798100000000}},
+            {"v":1,"op_id":"09000000-0000-7000-8000-000000000009","equipo":"bbbbbbbb-0000-7000-8000-000000000002","reloj":"1798100000010-0000-bbbbbbbb-0000-7000-8000-000000000002","tabla":"clienta","id":"c1000000-0000-7000-8000-000000000001","campos":{"nombre":"de B"}},
+            {"v":1,"op_id":"09000000-0000-7000-8000-000000000008","equipo":"aaaaaaaa-0000-7000-8000-000000000001","reloj":"1798100000010-0000-aaaaaaaa-0000-7000-8000-000000000001","tabla":"clienta","id":"c1000000-0000-7000-8000-000000000001","campos":{"nombre":"de A"}}
+          ]}
+        ]
+      },
+      "esperado": {
+        "tablas": {
+          "clienta": [
+            {"id":"c1000000-0000-7000-8000-000000000001","nombre":"de B","telefono":"","medidas":"","notas":"","archivada":0,"creado_en":1798100000000}
+          ]
+        },
+        "vigentes": {"mov_stock":[],"mov_dinero":[]},
+        "no_aplicadas": [],
+        "conflictos": [],
+        "reloj": "1798100000010-0000-bbbbbbbb-0000-7000-8000-000000000002"
+      }
+    },
+    {
+      "nombre": "la edición llega antes que la creación",
+      "entrada": {
+        "equipo": "cccccccc-0000-7000-8000-000000000003",
+        "ultimo": null,
+        "recepciones": [
+          {"ahora": 1798100001000, "operaciones": [
+            {"v":1,"op_id":"09000000-0000-7000-8000-000000000010","equipo":"bbbbbbbb-0000-7000-8000-000000000002","reloj":"1798100000020-0000-bbbbbbbb-0000-7000-8000-000000000002","tabla":"clienta","id":"c1000000-0000-7000-8000-000000000001","campos":{"telefono":"111"}}
+          ]},
+          {"ahora": 1798100001000, "operaciones": [
+            {"v":1,"op_id":"09000000-0000-7000-8000-000000000011","equipo":"aaaaaaaa-0000-7000-8000-000000000001","reloj":"1798100000000-0000-aaaaaaaa-0000-7000-8000-000000000001","tabla":"clienta","id":"c1000000-0000-7000-8000-000000000001","campos":{"nombre":"Ana","telefono":"","medidas":"","notas":"","archivada":0,"creado_en":1798100000000}}
+          ]}
+        ]
+      },
+      "esperado": {
+        "tablas": {
+          "clienta": [
+            {"id":"c1000000-0000-7000-8000-000000000001","nombre":"Ana","telefono":"111","medidas":"","notas":"","archivada":0,"creado_en":1798100000000}
+          ]
+        },
+        "vigentes": {"mov_stock":[],"mov_dinero":[]},
+        "no_aplicadas": [],
+        "conflictos": [],
+        "reloj": "1798100000020-0000-bbbbbbbb-0000-7000-8000-000000000002"
+      }
+    },
+    {
+      "nombre": "una edición sin creación crea la fila con los valores por defecto y sin creado_en",
+      "entrada": {
+        "equipo": "cccccccc-0000-7000-8000-000000000003",
+        "ultimo": null,
+        "recepciones": [
+          {"ahora": 1798100001000, "operaciones": [
+            {"v":1,"op_id":"09000000-0000-7000-8000-000000000012","equipo":"bbbbbbbb-0000-7000-8000-000000000002","reloj":"1798100000020-0000-bbbbbbbb-0000-7000-8000-000000000002","tabla":"clienta","id":"c1000000-0000-7000-8000-000000000001","campos":{"telefono":"111"}}
+          ]}
+        ]
+      },
+      "esperado": {
+        "tablas": {
+          "clienta": [
+            {"id":"c1000000-0000-7000-8000-000000000001","nombre":"","telefono":"111","medidas":"","notas":"","archivada":0,"creado_en":null}
+          ]
+        },
+        "vigentes": {"mov_stock":[],"mov_dinero":[]},
+        "no_aplicadas": [],
+        "conflictos": [],
+        "reloj": "1798100000020-0000-bbbbbbbb-0000-7000-8000-000000000002"
+      }
+    },
+    {
+      "nombre": "ajustes: valores por defecto, y un id distinto de ajustes no se aplica",
+      "entrada": {
+        "equipo": "cccccccc-0000-7000-8000-000000000003",
+        "ultimo": null,
+        "recepciones": [
+          {"ahora": 1798100001000, "operaciones": [
+            {"v":1,"op_id":"09000000-0000-7000-8000-000000000013","equipo":"aaaaaaaa-0000-7000-8000-000000000001","reloj":"1798100000000-0000-aaaaaaaa-0000-7000-8000-000000000001","tabla":"ajustes","id":"ajustes","campos":{"valor_hora":4000}},
+            {"v":1,"op_id":"09000000-0000-7000-8000-000000000014","equipo":"aaaaaaaa-0000-7000-8000-000000000001","reloj":"1798100000001-0000-aaaaaaaa-0000-7000-8000-000000000001","tabla":"ajustes","id":"77000000-0000-7000-8000-000000000001","campos":{"margen":10}}
+          ]}
+        ]
+      },
+      "esperado": {
+        "tablas": {
+          "ajustes": [
+            {"id":"ajustes","valor_hora":4000,"margen":30,"anticipo_pct":50,"dias_aviso":3,"creado_en":null}
+          ]
+        },
+        "vigentes": {"mov_stock":[],"mov_dinero":[]},
+        "no_aplicadas": ["09000000-0000-7000-8000-000000000014"],
+        "conflictos": [],
+        "reloj": "1798100000000-0000-aaaaaaaa-0000-7000-8000-000000000001"
+      }
+    },
+    {
+      "nombre": "movimiento repetido con cantidad distinta: queda el de menor reloj y es conflicto",
+      "entrada": {
+        "equipo": "cccccccc-0000-7000-8000-000000000003",
+        "ultimo": null,
+        "recepciones": [
+          {"ahora": 1798100001000, "operaciones": [
+            {"v":1,"op_id":"09000000-0000-7000-8000-000000000016","equipo":"bbbbbbbb-0000-7000-8000-000000000002","reloj":"1798100000020-0000-bbbbbbbb-0000-7000-8000-000000000002","tabla":"mov_stock","id":"e1000000-0000-7000-8000-000000000001","campos":{"articulo_id":"a1000000-0000-7000-8000-000000000001","tipo":"consumo","cantidad":-2000,"costo":8000,"fecha":"2026-12-24","pedido_id":"d1000000-0000-7000-8000-000000000001","pedido_item_id":null,"grupo_id":"99000000-0000-7000-8000-000000000001","nota":"","creado_en":1798100000000}}
+          ]},
+          {"ahora": 1798100001000, "operaciones": [
+            {"v":1,"op_id":"09000000-0000-7000-8000-000000000015","equipo":"aaaaaaaa-0000-7000-8000-000000000001","reloj":"1798100000010-0000-aaaaaaaa-0000-7000-8000-000000000001","tabla":"mov_stock","id":"e1000000-0000-7000-8000-000000000001","campos":{"articulo_id":"a1000000-0000-7000-8000-000000000001","tipo":"consumo","cantidad":-1500,"costo":6000,"fecha":"2026-12-24","pedido_id":"d1000000-0000-7000-8000-000000000001","pedido_item_id":null,"grupo_id":"99000000-0000-7000-8000-000000000001","nota":"","creado_en":1798100000000}}
+          ]}
+        ]
+      },
+      "esperado": {
+        "tablas": {
+          "mov_stock": [
+            {"id":"e1000000-0000-7000-8000-000000000001","articulo_id":"a1000000-0000-7000-8000-000000000001","tipo":"consumo","cantidad":-1500,"costo":6000,"fecha":"2026-12-24","pedido_id":"d1000000-0000-7000-8000-000000000001","pedido_item_id":null,"grupo_id":"99000000-0000-7000-8000-000000000001","nota":"","creado_en":1798100000000}
+          ]
+        },
+        "vigentes": {"mov_stock":["e1000000-0000-7000-8000-000000000001"],"mov_dinero":[]},
+        "no_aplicadas": [],
+        "conflictos": [{"tabla":"mov_stock","id":"e1000000-0000-7000-8000-000000000001"}],
+        "reloj": "1798100000020-0000-bbbbbbbb-0000-7000-8000-000000000002"
+      }
+    },
+    {
+      "nombre": "el mismo consumo desde dos equipos con la misma cantidad no es conflicto",
+      "entrada": {
+        "equipo": "cccccccc-0000-7000-8000-000000000003",
+        "ultimo": null,
+        "recepciones": [
+          {"ahora": 1798100001000, "operaciones": [
+            {"v":1,"op_id":"09000000-0000-7000-8000-000000000018","equipo":"bbbbbbbb-0000-7000-8000-000000000002","reloj":"1798100000020-0000-bbbbbbbb-0000-7000-8000-000000000002","tabla":"mov_stock","id":"e1000000-0000-7000-8000-000000000001","campos":{"articulo_id":"a1000000-0000-7000-8000-000000000001","tipo":"consumo","cantidad":-1500,"costo":6300,"fecha":"2026-12-25","pedido_id":"d1000000-0000-7000-8000-000000000001","pedido_item_id":null,"grupo_id":"99000000-0000-7000-8000-000000000003","nota":"otra","creado_en":1798100000005}},
+            {"v":1,"op_id":"09000000-0000-7000-8000-000000000017","equipo":"aaaaaaaa-0000-7000-8000-000000000001","reloj":"1798100000010-0000-aaaaaaaa-0000-7000-8000-000000000001","tabla":"mov_stock","id":"e1000000-0000-7000-8000-000000000001","campos":{"articulo_id":"a1000000-0000-7000-8000-000000000001","tipo":"consumo","cantidad":-1500,"costo":6000,"fecha":"2026-12-24","pedido_id":"d1000000-0000-7000-8000-000000000001","pedido_item_id":null,"grupo_id":"99000000-0000-7000-8000-000000000001","nota":"","creado_en":1798100000000}}
+          ]}
+        ]
+      },
+      "esperado": {
+        "tablas": {
+          "mov_stock": [
+            {"id":"e1000000-0000-7000-8000-000000000001","articulo_id":"a1000000-0000-7000-8000-000000000001","tipo":"consumo","cantidad":-1500,"costo":6000,"fecha":"2026-12-24","pedido_id":"d1000000-0000-7000-8000-000000000001","pedido_item_id":null,"grupo_id":"99000000-0000-7000-8000-000000000001","nota":"","creado_en":1798100000000}
+          ]
+        },
+        "vigentes": {"mov_stock":["e1000000-0000-7000-8000-000000000001"],"mov_dinero":[]},
+        "no_aplicadas": [],
+        "conflictos": [],
+        "reloj": "1798100000020-0000-bbbbbbbb-0000-7000-8000-000000000002"
+      }
+    },
+    {
+      "nombre": "la anulación llega antes que su movimiento y vale igual",
+      "entrada": {
+        "equipo": "cccccccc-0000-7000-8000-000000000003",
+        "ultimo": null,
+        "recepciones": [
+          {"ahora": 1798100001000, "operaciones": [
+            {"v":1,"op_id":"09000000-0000-7000-8000-000000000019","equipo":"bbbbbbbb-0000-7000-8000-000000000002","reloj":"1798100000030-0000-bbbbbbbb-0000-7000-8000-000000000002","tabla":"anulacion","id":"b1000000-0000-7000-8000-000000000001","campos":{"tabla":"mov_stock","movimiento_id":"e1000000-0000-7000-8000-000000000001","creado_en":1798100000000}}
+          ]},
+          {"ahora": 1798100001000, "operaciones": [
+            {"v":1,"op_id":"09000000-0000-7000-8000-000000000020","equipo":"aaaaaaaa-0000-7000-8000-000000000001","reloj":"1798100000010-0000-aaaaaaaa-0000-7000-8000-000000000001","tabla":"mov_stock","id":"e1000000-0000-7000-8000-000000000001","campos":{"articulo_id":"a1000000-0000-7000-8000-000000000001","tipo":"compra","cantidad":3000,"costo":12000,"fecha":"2026-12-24","pedido_id":null,"pedido_item_id":null,"grupo_id":"99000000-0000-7000-8000-000000000001","nota":"","creado_en":1798100000000}},
+            {"v":1,"op_id":"09000000-0000-7000-8000-000000000021","equipo":"aaaaaaaa-0000-7000-8000-000000000001","reloj":"1798100000011-0000-aaaaaaaa-0000-7000-8000-000000000001","tabla":"mov_stock","id":"e1000000-0000-7000-8000-000000000002","campos":{"articulo_id":"a1000000-0000-7000-8000-000000000001","tipo":"compra","cantidad":1000,"costo":4000,"fecha":"2026-12-24","pedido_id":null,"pedido_item_id":null,"grupo_id":"99000000-0000-7000-8000-000000000001","nota":"","creado_en":1798100000000}}
+          ]}
+        ]
+      },
+      "esperado": {
+        "tablas": {
+          "mov_stock": [
+            {"id":"e1000000-0000-7000-8000-000000000001","articulo_id":"a1000000-0000-7000-8000-000000000001","tipo":"compra","cantidad":3000,"costo":12000,"fecha":"2026-12-24","pedido_id":null,"pedido_item_id":null,"grupo_id":"99000000-0000-7000-8000-000000000001","nota":"","creado_en":1798100000000},
+            {"id":"e1000000-0000-7000-8000-000000000002","articulo_id":"a1000000-0000-7000-8000-000000000001","tipo":"compra","cantidad":1000,"costo":4000,"fecha":"2026-12-24","pedido_id":null,"pedido_item_id":null,"grupo_id":"99000000-0000-7000-8000-000000000001","nota":"","creado_en":1798100000000}
+          ],
+          "anulacion": [
+            {"id":"b1000000-0000-7000-8000-000000000001","tabla":"mov_stock","movimiento_id":"e1000000-0000-7000-8000-000000000001","creado_en":1798100000000}
+          ]
+        },
+        "vigentes": {"mov_stock":["e1000000-0000-7000-8000-000000000002"],"mov_dinero":[]},
+        "no_aplicadas": [],
+        "conflictos": [],
+        "reloj": "1798100000030-0000-bbbbbbbb-0000-7000-8000-000000000002"
+      }
+    },
+    {
+      "nombre": "un op_id ya recibido no hace nada",
+      "entrada": {
+        "equipo": "cccccccc-0000-7000-8000-000000000003",
+        "ultimo": null,
+        "recepciones": [
+          {"ahora": 1798100001000, "operaciones": [
+            {"v":1,"op_id":"09000000-0000-7000-8000-000000000022","equipo":"aaaaaaaa-0000-7000-8000-000000000001","reloj":"1798100000000-0000-aaaaaaaa-0000-7000-8000-000000000001","tabla":"clienta","id":"c1000000-0000-7000-8000-000000000001","campos":{"nombre":"Ana","telefono":"","medidas":"","notas":"","archivada":0,"creado_en":1798100000000}}
+          ]},
+          {"ahora": 1798100001000, "operaciones": [
+            {"v":1,"op_id":"09000000-0000-7000-8000-000000000022","equipo":"bbbbbbbb-0000-7000-8000-000000000002","reloj":"1798100000090-0000-bbbbbbbb-0000-7000-8000-000000000002","tabla":"clienta","id":"c1000000-0000-7000-8000-000000000001","campos":{"nombre":"Otra"}}
+          ]}
+        ]
+      },
+      "esperado": {
+        "tablas": {
+          "clienta": [
+            {"id":"c1000000-0000-7000-8000-000000000001","nombre":"Ana","telefono":"","medidas":"","notas":"","archivada":0,"creado_en":1798100000000}
+          ]
+        },
+        "vigentes": {"mov_stock":[],"mov_dinero":[]},
+        "no_aplicadas": [],
+        "conflictos": [],
+        "reloj": "1798100000000-0000-aaaaaaaa-0000-7000-8000-000000000001"
+      }
+    },
+    {
+      "nombre": "versión 2: se guarda sin aplicar y sin adoptar el reloj",
+      "entrada": {
+        "equipo": "cccccccc-0000-7000-8000-000000000003",
+        "ultimo": null,
+        "recepciones": [
+          {"ahora": 1798100001000, "operaciones": [
+            {"v":1,"op_id":"09000000-0000-7000-8000-000000000025","equipo":"aaaaaaaa-0000-7000-8000-000000000001","reloj":"1798100000000-0000-aaaaaaaa-0000-7000-8000-000000000001","tabla":"clienta","id":"c1000000-0000-7000-8000-000000000001","campos":{"nombre":"Ana","telefono":"","medidas":"","notas":"","archivada":0,"creado_en":1798100000000}},
+            {"v":2,"op_id":"09000000-0000-7000-8000-000000000024","equipo":"bbbbbbbb-0000-7000-8000-000000000002","reloj":"1798100000090-0000-bbbbbbbb-0000-7000-8000-000000000002","tabla":"clienta","id":"c1000000-0000-7000-8000-000000000001","campos":{"nombre":"Del futuro"}}
+          ]}
+        ]
+      },
+      "esperado": {
+        "tablas": {
+          "clienta": [
+            {"id":"c1000000-0000-7000-8000-000000000001","nombre":"Ana","telefono":"","medidas":"","notas":"","archivada":0,"creado_en":1798100000000}
+          ]
+        },
+        "vigentes": {"mov_stock":[],"mov_dinero":[]},
+        "no_aplicadas": ["09000000-0000-7000-8000-000000000024"],
+        "conflictos": [],
+        "reloj": "1798100000000-0000-aaaaaaaa-0000-7000-8000-000000000001"
+      }
+    },
+    {
+      "nombre": "campo desconocido: la operación entera queda sin aplicar",
+      "entrada": {
+        "equipo": "cccccccc-0000-7000-8000-000000000003",
+        "ultimo": null,
+        "recepciones": [
+          {"ahora": 1798100001000, "operaciones": [
+            {"v":1,"op_id":"09000000-0000-7000-8000-000000000027","equipo":"aaaaaaaa-0000-7000-8000-000000000001","reloj":"1798100000000-0000-aaaaaaaa-0000-7000-8000-000000000001","tabla":"clienta","id":"c1000000-0000-7000-8000-000000000001","campos":{"nombre":"Ana","telefono":"","medidas":"","notas":"","archivada":0,"creado_en":1798100000000}},
+            {"v":1,"op_id":"09000000-0000-7000-8000-000000000026","equipo":"bbbbbbbb-0000-7000-8000-000000000002","reloj":"1798100000090-0000-bbbbbbbb-0000-7000-8000-000000000002","tabla":"clienta","id":"c1000000-0000-7000-8000-000000000001","campos":{"nombre":"Otra","apodo":"Anita"}}
+          ]}
+        ]
+      },
+      "esperado": {
+        "tablas": {
+          "clienta": [
+            {"id":"c1000000-0000-7000-8000-000000000001","nombre":"Ana","telefono":"","medidas":"","notas":"","archivada":0,"creado_en":1798100000000}
+          ]
+        },
+        "vigentes": {"mov_stock":[],"mov_dinero":[]},
+        "no_aplicadas": ["09000000-0000-7000-8000-000000000026"],
+        "conflictos": [],
+        "reloj": "1798100000000-0000-aaaaaaaa-0000-7000-8000-000000000001"
+      }
+    },
+    {
+      "nombre": "id dentro de campos es un campo desconocido",
+      "entrada": {
+        "equipo": "cccccccc-0000-7000-8000-000000000003",
+        "ultimo": null,
+        "recepciones": [
+          {"ahora": 1798100001000, "operaciones": [
+            {"v":1,"op_id":"09000000-0000-7000-8000-000000000029","equipo":"aaaaaaaa-0000-7000-8000-000000000001","reloj":"1798100000000-0000-aaaaaaaa-0000-7000-8000-000000000001","tabla":"clienta","id":"c1000000-0000-7000-8000-000000000001","campos":{"nombre":"Ana","telefono":"","medidas":"","notas":"","archivada":0,"creado_en":1798100000000}},
+            {"v":1,"op_id":"09000000-0000-7000-8000-000000000028","equipo":"bbbbbbbb-0000-7000-8000-000000000002","reloj":"1798100000090-0000-bbbbbbbb-0000-7000-8000-000000000002","tabla":"clienta","id":"c1000000-0000-7000-8000-000000000001","campos":{"id":"c1000000-0000-7000-8000-000000000002"}}
+          ]}
+        ]
+      },
+      "esperado": {
+        "tablas": {
+          "clienta": [
+            {"id":"c1000000-0000-7000-8000-000000000001","nombre":"Ana","telefono":"","medidas":"","notas":"","archivada":0,"creado_en":1798100000000}
+          ]
+        },
+        "vigentes": {"mov_stock":[],"mov_dinero":[]},
+        "no_aplicadas": ["09000000-0000-7000-8000-000000000028"],
+        "conflictos": [],
+        "reloj": "1798100000000-0000-aaaaaaaa-0000-7000-8000-000000000001"
+      }
+    },
+    {
+      "nombre": "tabla desconocida",
+      "entrada": {
+        "equipo": "cccccccc-0000-7000-8000-000000000003",
+        "ultimo": null,
+        "recepciones": [
+          {"ahora": 1798100001000, "operaciones": [
+            {"v":1,"op_id":"09000000-0000-7000-8000-000000000031","equipo":"aaaaaaaa-0000-7000-8000-000000000001","reloj":"1798100000000-0000-aaaaaaaa-0000-7000-8000-000000000001","tabla":"clienta","id":"c1000000-0000-7000-8000-000000000001","campos":{"nombre":"Ana","telefono":"","medidas":"","notas":"","archivada":0,"creado_en":1798100000000}},
+            {"v":1,"op_id":"09000000-0000-7000-8000-000000000030","equipo":"bbbbbbbb-0000-7000-8000-000000000002","reloj":"1798100000090-0000-bbbbbbbb-0000-7000-8000-000000000002","tabla":"proveedor","id":"77000000-0000-7000-8000-000000000002","campos":{"nombre":"x"}}
+          ]}
+        ]
+      },
+      "esperado": {
+        "tablas": {
+          "clienta": [
+            {"id":"c1000000-0000-7000-8000-000000000001","nombre":"Ana","telefono":"","medidas":"","notas":"","archivada":0,"creado_en":1798100000000}
+          ]
+        },
+        "vigentes": {"mov_stock":[],"mov_dinero":[]},
+        "no_aplicadas": ["09000000-0000-7000-8000-000000000030"],
+        "conflictos": [],
+        "reloj": "1798100000000-0000-aaaaaaaa-0000-7000-8000-000000000001"
+      }
+    },
+    {
+      "nombre": "valor fuera de lista: tipo regalo",
+      "entrada": {
+        "equipo": "cccccccc-0000-7000-8000-000000000003",
+        "ultimo": null,
+        "recepciones": [
+          {"ahora": 1798100001000, "operaciones": [
+            {"v":1,"op_id":"09000000-0000-7000-8000-000000000033","equipo":"aaaaaaaa-0000-7000-8000-000000000001","reloj":"1798100000000-0000-aaaaaaaa-0000-7000-8000-000000000001","tabla":"clienta","id":"c1000000-0000-7000-8000-000000000001","campos":{"nombre":"Ana","telefono":"","medidas":"","notas":"","archivada":0,"creado_en":1798100000000}},
+            {"v":1,"op_id":"09000000-0000-7000-8000-000000000032","equipo":"bbbbbbbb-0000-7000-8000-000000000002","reloj":"1798100000090-0000-bbbbbbbb-0000-7000-8000-000000000002","tabla":"mov_stock","id":"e1000000-0000-7000-8000-000000000001","campos":{"articulo_id":"a1000000-0000-7000-8000-000000000001","tipo":"regalo","cantidad":3000,"costo":12000,"fecha":"2026-12-24","pedido_id":null,"pedido_item_id":null,"grupo_id":"99000000-0000-7000-8000-000000000001","nota":"","creado_en":1798100000000}}
+          ]}
+        ]
+      },
+      "esperado": {
+        "tablas": {
+          "clienta": [
+            {"id":"c1000000-0000-7000-8000-000000000001","nombre":"Ana","telefono":"","medidas":"","notas":"","archivada":0,"creado_en":1798100000000}
+          ]
+        },
+        "vigentes": {"mov_stock":[],"mov_dinero":[]},
+        "no_aplicadas": ["09000000-0000-7000-8000-000000000032"],
+        "conflictos": [],
+        "reloj": "1798100000000-0000-aaaaaaaa-0000-7000-8000-000000000001"
+      }
+    },
+    {
+      "nombre": "null en un campo que no lo admite",
+      "entrada": {
+        "equipo": "cccccccc-0000-7000-8000-000000000003",
+        "ultimo": null,
+        "recepciones": [
+          {"ahora": 1798100001000, "operaciones": [
+            {"v":1,"op_id":"09000000-0000-7000-8000-000000000035","equipo":"aaaaaaaa-0000-7000-8000-000000000001","reloj":"1798100000000-0000-aaaaaaaa-0000-7000-8000-000000000001","tabla":"clienta","id":"c1000000-0000-7000-8000-000000000001","campos":{"nombre":"Ana","telefono":"","medidas":"","notas":"","archivada":0,"creado_en":1798100000000}},
+            {"v":1,"op_id":"09000000-0000-7000-8000-000000000034","equipo":"bbbbbbbb-0000-7000-8000-000000000002","reloj":"1798100000090-0000-bbbbbbbb-0000-7000-8000-000000000002","tabla":"clienta","id":"c1000000-0000-7000-8000-000000000001","campos":{"nombre":null}}
+          ]}
+        ]
+      },
+      "esperado": {
+        "tablas": {
+          "clienta": [
+            {"id":"c1000000-0000-7000-8000-000000000001","nombre":"Ana","telefono":"","medidas":"","notas":"","archivada":0,"creado_en":1798100000000}
+          ]
+        },
+        "vigentes": {"mov_stock":[],"mov_dinero":[]},
+        "no_aplicadas": ["09000000-0000-7000-8000-000000000034"],
+        "conflictos": [],
+        "reloj": "1798100000000-0000-aaaaaaaa-0000-7000-8000-000000000001"
+      }
+    },
+    {
+      "nombre": "un lógico distinto de 0 y 1",
+      "entrada": {
+        "equipo": "cccccccc-0000-7000-8000-000000000003",
+        "ultimo": null,
+        "recepciones": [
+          {"ahora": 1798100001000, "operaciones": [
+            {"v":1,"op_id":"09000000-0000-7000-8000-000000000037","equipo":"aaaaaaaa-0000-7000-8000-000000000001","reloj":"1798100000000-0000-aaaaaaaa-0000-7000-8000-000000000001","tabla":"clienta","id":"c1000000-0000-7000-8000-000000000001","campos":{"nombre":"Ana","telefono":"","medidas":"","notas":"","archivada":0,"creado_en":1798100000000}},
+            {"v":1,"op_id":"09000000-0000-7000-8000-000000000036","equipo":"bbbbbbbb-0000-7000-8000-000000000002","reloj":"1798100000090-0000-bbbbbbbb-0000-7000-8000-000000000002","tabla":"clienta","id":"c1000000-0000-7000-8000-000000000001","campos":{"archivada":2}}
+          ]}
+        ]
+      },
+      "esperado": {
+        "tablas": {
+          "clienta": [
+            {"id":"c1000000-0000-7000-8000-000000000001","nombre":"Ana","telefono":"","medidas":"","notas":"","archivada":0,"creado_en":1798100000000}
+          ]
+        },
+        "vigentes": {"mov_stock":[],"mov_dinero":[]},
+        "no_aplicadas": ["09000000-0000-7000-8000-000000000036"],
+        "conflictos": [],
+        "reloj": "1798100000000-0000-aaaaaaaa-0000-7000-8000-000000000001"
+      }
+    },
+    {
+      "nombre": "un lógico escrito como true",
+      "entrada": {
+        "equipo": "cccccccc-0000-7000-8000-000000000003",
+        "ultimo": null,
+        "recepciones": [
+          {"ahora": 1798100001000, "operaciones": [
+            {"v":1,"op_id":"09000000-0000-7000-8000-000000000039","equipo":"aaaaaaaa-0000-7000-8000-000000000001","reloj":"1798100000000-0000-aaaaaaaa-0000-7000-8000-000000000001","tabla":"clienta","id":"c1000000-0000-7000-8000-000000000001","campos":{"nombre":"Ana","telefono":"","medidas":"","notas":"","archivada":0,"creado_en":1798100000000}},
+            {"v":1,"op_id":"09000000-0000-7000-8000-000000000038","equipo":"bbbbbbbb-0000-7000-8000-000000000002","reloj":"1798100000090-0000-bbbbbbbb-0000-7000-8000-000000000002","tabla":"clienta","id":"c1000000-0000-7000-8000-000000000001","campos":{"archivada":true}}
+          ]}
+        ]
+      },
+      "esperado": {
+        "tablas": {
+          "clienta": [
+            {"id":"c1000000-0000-7000-8000-000000000001","nombre":"Ana","telefono":"","medidas":"","notas":"","archivada":0,"creado_en":1798100000000}
+          ]
+        },
+        "vigentes": {"mov_stock":[],"mov_dinero":[]},
+        "no_aplicadas": ["09000000-0000-7000-8000-000000000038"],
+        "conflictos": [],
+        "reloj": "1798100000000-0000-aaaaaaaa-0000-7000-8000-000000000001"
+      }
+    },
+    {
+      "nombre": "un entero escrito como texto",
+      "entrada": {
+        "equipo": "cccccccc-0000-7000-8000-000000000003",
+        "ultimo": null,
+        "recepciones": [
+          {"ahora": 1798100001000, "operaciones": [
+            {"v":1,"op_id":"09000000-0000-7000-8000-000000000041","equipo":"aaaaaaaa-0000-7000-8000-000000000001","reloj":"1798100000000-0000-aaaaaaaa-0000-7000-8000-000000000001","tabla":"clienta","id":"c1000000-0000-7000-8000-000000000001","campos":{"nombre":"Ana","telefono":"","medidas":"","notas":"","archivada":0,"creado_en":1798100000000}},
+            {"v":1,"op_id":"09000000-0000-7000-8000-000000000040","equipo":"bbbbbbbb-0000-7000-8000-000000000002","reloj":"1798100000090-0000-bbbbbbbb-0000-7000-8000-000000000002","tabla":"mov_stock","id":"e1000000-0000-7000-8000-000000000001","campos":{"articulo_id":"a1000000-0000-7000-8000-000000000001","tipo":"compra","cantidad":"3000","costo":12000,"fecha":"2026-12-24","pedido_id":null,"pedido_item_id":null,"grupo_id":"99000000-0000-7000-8000-000000000001","nota":"","creado_en":1798100000000}}
+          ]}
+        ]
+      },
+      "esperado": {
+        "tablas": {
+          "clienta": [
+            {"id":"c1000000-0000-7000-8000-000000000001","nombre":"Ana","telefono":"","medidas":"","notas":"","archivada":0,"creado_en":1798100000000}
+          ]
+        },
+        "vigentes": {"mov_stock":[],"mov_dinero":[]},
+        "no_aplicadas": ["09000000-0000-7000-8000-000000000040"],
+        "conflictos": [],
+        "reloj": "1798100000000-0000-aaaaaaaa-0000-7000-8000-000000000001"
+      }
+    },
+    {
+      "nombre": "un texto escrito como número",
+      "entrada": {
+        "equipo": "cccccccc-0000-7000-8000-000000000003",
+        "ultimo": null,
+        "recepciones": [
+          {"ahora": 1798100001000, "operaciones": [
+            {"v":1,"op_id":"09000000-0000-7000-8000-000000000043","equipo":"aaaaaaaa-0000-7000-8000-000000000001","reloj":"1798100000000-0000-aaaaaaaa-0000-7000-8000-000000000001","tabla":"clienta","id":"c1000000-0000-7000-8000-000000000001","campos":{"nombre":"Ana","telefono":"","medidas":"","notas":"","archivada":0,"creado_en":1798100000000}},
+            {"v":1,"op_id":"09000000-0000-7000-8000-000000000042","equipo":"bbbbbbbb-0000-7000-8000-000000000002","reloj":"1798100000090-0000-bbbbbbbb-0000-7000-8000-000000000002","tabla":"clienta","id":"c1000000-0000-7000-8000-000000000001","campos":{"telefono":111}}
+          ]}
+        ]
+      },
+      "esperado": {
+        "tablas": {
+          "clienta": [
+            {"id":"c1000000-0000-7000-8000-000000000001","nombre":"Ana","telefono":"","medidas":"","notas":"","archivada":0,"creado_en":1798100000000}
+          ]
+        },
+        "vigentes": {"mov_stock":[],"mov_dinero":[]},
+        "no_aplicadas": ["09000000-0000-7000-8000-000000000042"],
+        "conflictos": [],
+        "reloj": "1798100000000-0000-aaaaaaaa-0000-7000-8000-000000000001"
+      }
+    },
+    {
+      "nombre": "una fecha que no es AAAA-MM-DD",
+      "entrada": {
+        "equipo": "cccccccc-0000-7000-8000-000000000003",
+        "ultimo": null,
+        "recepciones": [
+          {"ahora": 1798100001000, "operaciones": [
+            {"v":1,"op_id":"09000000-0000-7000-8000-000000000045","equipo":"aaaaaaaa-0000-7000-8000-000000000001","reloj":"1798100000000-0000-aaaaaaaa-0000-7000-8000-000000000001","tabla":"clienta","id":"c1000000-0000-7000-8000-000000000001","campos":{"nombre":"Ana","telefono":"","medidas":"","notas":"","archivada":0,"creado_en":1798100000000}},
+            {"v":1,"op_id":"09000000-0000-7000-8000-000000000044","equipo":"bbbbbbbb-0000-7000-8000-000000000002","reloj":"1798100000090-0000-bbbbbbbb-0000-7000-8000-000000000002","tabla":"mov_stock","id":"e1000000-0000-7000-8000-000000000001","campos":{"articulo_id":"a1000000-0000-7000-8000-000000000001","tipo":"compra","cantidad":3000,"costo":12000,"fecha":"24-12-2026","pedido_id":null,"pedido_item_id":null,"grupo_id":"99000000-0000-7000-8000-000000000001","nota":"","creado_en":1798100000000}}
+          ]}
+        ]
+      },
+      "esperado": {
+        "tablas": {
+          "clienta": [
+            {"id":"c1000000-0000-7000-8000-000000000001","nombre":"Ana","telefono":"","medidas":"","notas":"","archivada":0,"creado_en":1798100000000}
+          ]
+        },
+        "vigentes": {"mov_stock":[],"mov_dinero":[]},
+        "no_aplicadas": ["09000000-0000-7000-8000-000000000044"],
+        "conflictos": [],
+        "reloj": "1798100000000-0000-aaaaaaaa-0000-7000-8000-000000000001"
+      }
+    },
+    {
+      "nombre": "una fecha que no existe",
+      "entrada": {
+        "equipo": "cccccccc-0000-7000-8000-000000000003",
+        "ultimo": null,
+        "recepciones": [
+          {"ahora": 1798100001000, "operaciones": [
+            {"v":1,"op_id":"09000000-0000-7000-8000-000000000047","equipo":"aaaaaaaa-0000-7000-8000-000000000001","reloj":"1798100000000-0000-aaaaaaaa-0000-7000-8000-000000000001","tabla":"clienta","id":"c1000000-0000-7000-8000-000000000001","campos":{"nombre":"Ana","telefono":"","medidas":"","notas":"","archivada":0,"creado_en":1798100000000}},
+            {"v":1,"op_id":"09000000-0000-7000-8000-000000000046","equipo":"bbbbbbbb-0000-7000-8000-000000000002","reloj":"1798100000090-0000-bbbbbbbb-0000-7000-8000-000000000002","tabla":"mov_stock","id":"e1000000-0000-7000-8000-000000000001","campos":{"articulo_id":"a1000000-0000-7000-8000-000000000001","tipo":"compra","cantidad":3000,"costo":12000,"fecha":"2026-02-30","pedido_id":null,"pedido_item_id":null,"grupo_id":"99000000-0000-7000-8000-000000000001","nota":"","creado_en":1798100000000}}
+          ]}
+        ]
+      },
+      "esperado": {
+        "tablas": {
+          "clienta": [
+            {"id":"c1000000-0000-7000-8000-000000000001","nombre":"Ana","telefono":"","medidas":"","notas":"","archivada":0,"creado_en":1798100000000}
+          ]
+        },
+        "vigentes": {"mov_stock":[],"mov_dinero":[]},
+        "no_aplicadas": ["09000000-0000-7000-8000-000000000046"],
+        "conflictos": [],
+        "reloj": "1798100000000-0000-aaaaaaaa-0000-7000-8000-000000000001"
+      }
+    },
+    {
+      "nombre": "importe 0",
+      "entrada": {
+        "equipo": "cccccccc-0000-7000-8000-000000000003",
+        "ultimo": null,
+        "recepciones": [
+          {"ahora": 1798100001000, "operaciones": [
+            {"v":1,"op_id":"09000000-0000-7000-8000-000000000049","equipo":"aaaaaaaa-0000-7000-8000-000000000001","reloj":"1798100000000-0000-aaaaaaaa-0000-7000-8000-000000000001","tabla":"clienta","id":"c1000000-0000-7000-8000-000000000001","campos":{"nombre":"Ana","telefono":"","medidas":"","notas":"","archivada":0,"creado_en":1798100000000}},
+            {"v":1,"op_id":"09000000-0000-7000-8000-000000000048","equipo":"bbbbbbbb-0000-7000-8000-000000000002","reloj":"1798100000090-0000-bbbbbbbb-0000-7000-8000-000000000002","tabla":"mov_dinero","id":"f1000000-0000-7000-8000-000000000001","campos":{"tipo":"pago_pedido","importe":0,"fecha":"2026-12-24","pedido_id":"d1000000-0000-7000-8000-000000000001","grupo_id":"99000000-0000-7000-8000-000000000002","nota":"","creado_en":1798100000000}}
+          ]}
+        ]
+      },
+      "esperado": {
+        "tablas": {
+          "clienta": [
+            {"id":"c1000000-0000-7000-8000-000000000001","nombre":"Ana","telefono":"","medidas":"","notas":"","archivada":0,"creado_en":1798100000000}
+          ]
+        },
+        "vigentes": {"mov_stock":[],"mov_dinero":[]},
+        "no_aplicadas": ["09000000-0000-7000-8000-000000000048"],
+        "conflictos": [],
+        "reloj": "1798100000000-0000-aaaaaaaa-0000-7000-8000-000000000001"
+      }
+    },
+    {
+      "nombre": "costo negativo",
+      "entrada": {
+        "equipo": "cccccccc-0000-7000-8000-000000000003",
+        "ultimo": null,
+        "recepciones": [
+          {"ahora": 1798100001000, "operaciones": [
+            {"v":1,"op_id":"09000000-0000-7000-8000-000000000051","equipo":"aaaaaaaa-0000-7000-8000-000000000001","reloj":"1798100000000-0000-aaaaaaaa-0000-7000-8000-000000000001","tabla":"clienta","id":"c1000000-0000-7000-8000-000000000001","campos":{"nombre":"Ana","telefono":"","medidas":"","notas":"","archivada":0,"creado_en":1798100000000}},
+            {"v":1,"op_id":"09000000-0000-7000-8000-000000000050","equipo":"bbbbbbbb-0000-7000-8000-000000000002","reloj":"1798100000090-0000-bbbbbbbb-0000-7000-8000-000000000002","tabla":"mov_stock","id":"e1000000-0000-7000-8000-000000000001","campos":{"articulo_id":"a1000000-0000-7000-8000-000000000001","tipo":"compra","cantidad":3000,"costo":-1,"fecha":"2026-12-24","pedido_id":null,"pedido_item_id":null,"grupo_id":"99000000-0000-7000-8000-000000000001","nota":"","creado_en":1798100000000}}
+          ]}
+        ]
+      },
+      "esperado": {
+        "tablas": {
+          "clienta": [
+            {"id":"c1000000-0000-7000-8000-000000000001","nombre":"Ana","telefono":"","medidas":"","notas":"","archivada":0,"creado_en":1798100000000}
+          ]
+        },
+        "vigentes": {"mov_stock":[],"mov_dinero":[]},
+        "no_aplicadas": ["09000000-0000-7000-8000-000000000050"],
+        "conflictos": [],
+        "reloj": "1798100000000-0000-aaaaaaaa-0000-7000-8000-000000000001"
+      }
+    },
+    {
+      "nombre": "movimiento sin una columna",
+      "entrada": {
+        "equipo": "cccccccc-0000-7000-8000-000000000003",
+        "ultimo": null,
+        "recepciones": [
+          {"ahora": 1798100001000, "operaciones": [
+            {"v":1,"op_id":"09000000-0000-7000-8000-000000000053","equipo":"aaaaaaaa-0000-7000-8000-000000000001","reloj":"1798100000000-0000-aaaaaaaa-0000-7000-8000-000000000001","tabla":"clienta","id":"c1000000-0000-7000-8000-000000000001","campos":{"nombre":"Ana","telefono":"","medidas":"","notas":"","archivada":0,"creado_en":1798100000000}},
+            {"v":1,"op_id":"09000000-0000-7000-8000-000000000052","equipo":"bbbbbbbb-0000-7000-8000-000000000002","reloj":"1798100000090-0000-bbbbbbbb-0000-7000-8000-000000000002","tabla":"mov_stock","id":"e1000000-0000-7000-8000-000000000001","campos":{"articulo_id":"a1000000-0000-7000-8000-000000000001","tipo":"compra","cantidad":3000,"costo":12000,"fecha":"2026-12-24","pedido_id":null,"pedido_item_id":null,"grupo_id":"99000000-0000-7000-8000-000000000001","creado_en":1798100000000}}
+          ]}
+        ]
+      },
+      "esperado": {
+        "tablas": {
+          "clienta": [
+            {"id":"c1000000-0000-7000-8000-000000000001","nombre":"Ana","telefono":"","medidas":"","notas":"","archivada":0,"creado_en":1798100000000}
+          ]
+        },
+        "vigentes": {"mov_stock":[],"mov_dinero":[]},
+        "no_aplicadas": ["09000000-0000-7000-8000-000000000052"],
+        "conflictos": [],
+        "reloj": "1798100000000-0000-aaaaaaaa-0000-7000-8000-000000000001"
+      }
+    },
+    {
+      "nombre": "reloj mal formado",
+      "entrada": {
+        "equipo": "cccccccc-0000-7000-8000-000000000003",
+        "ultimo": null,
+        "recepciones": [
+          {"ahora": 1798100001000, "operaciones": [
+            {"v":1,"op_id":"09000000-0000-7000-8000-000000000055","equipo":"aaaaaaaa-0000-7000-8000-000000000001","reloj":"1798100000000-0000-aaaaaaaa-0000-7000-8000-000000000001","tabla":"clienta","id":"c1000000-0000-7000-8000-000000000001","campos":{"nombre":"Ana","telefono":"","medidas":"","notas":"","archivada":0,"creado_en":1798100000000}},
+            {"v":1,"op_id":"09000000-0000-7000-8000-000000000054","equipo":"bbbbbbbb-0000-7000-8000-000000000002","reloj":"ayer","tabla":"clienta","id":"c1000000-0000-7000-8000-000000000001","campos":{"nombre":"Otra"}}
+          ]}
+        ]
+      },
+      "esperado": {
+        "tablas": {
+          "clienta": [
+            {"id":"c1000000-0000-7000-8000-000000000001","nombre":"Ana","telefono":"","medidas":"","notas":"","archivada":0,"creado_en":1798100000000}
+          ]
+        },
+        "vigentes": {"mov_stock":[],"mov_dinero":[]},
+        "no_aplicadas": ["09000000-0000-7000-8000-000000000054"],
+        "conflictos": [],
+        "reloj": "1798100000000-0000-aaaaaaaa-0000-7000-8000-000000000001"
+      }
+    },
+    {
+      "nombre": "reloj adelantado: se guarda sin adoptarlo",
+      "entrada": {
+        "equipo": "cccccccc-0000-7000-8000-000000000003",
+        "ultimo": null,
+        "recepciones": [
+          {"ahora": 1798100000000, "operaciones": [
+            {"v":1,"op_id":"09000000-0000-7000-8000-000000000056","equipo":"aaaaaaaa-0000-7000-8000-000000000001","reloj":"1798100000000-0000-aaaaaaaa-0000-7000-8000-000000000001","tabla":"clienta","id":"c1000000-0000-7000-8000-000000000001","campos":{"nombre":"Ana","telefono":"","medidas":"","notas":"","archivada":0,"creado_en":1798100000000}},
+            {"v":1,"op_id":"09000000-0000-7000-8000-000000000057","equipo":"bbbbbbbb-0000-7000-8000-000000000002","reloj":"1798190000000-0000-bbbbbbbb-0000-7000-8000-000000000002","tabla":"clienta","id":"c1000000-0000-7000-8000-000000000001","campos":{"telefono":"999"}}
+          ]}
+        ]
+      },
+      "esperado": {
+        "tablas": {
+          "clienta": [
+            {"id":"c1000000-0000-7000-8000-000000000001","nombre":"Ana","telefono":"","medidas":"","notas":"","archivada":0,"creado_en":1798100000000}
+          ]
+        },
+        "vigentes": {"mov_stock":[],"mov_dinero":[]},
+        "no_aplicadas": ["09000000-0000-7000-8000-000000000057"],
+        "conflictos": [],
+        "reloj": "1798100000000-0000-aaaaaaaa-0000-7000-8000-000000000001"
+      }
+    },
+    {
+      "nombre": "reloj adelantado: se aplica cuando la hora lo permite, al volver a comprobar",
+      "entrada": {
+        "equipo": "cccccccc-0000-7000-8000-000000000003",
+        "ultimo": null,
+        "recepciones": [
+          {"ahora": 1798100000000, "operaciones": [
+            {"v":1,"op_id":"09000000-0000-7000-8000-000000000058","equipo":"aaaaaaaa-0000-7000-8000-000000000001","reloj":"1798100000000-0000-aaaaaaaa-0000-7000-8000-000000000001","tabla":"clienta","id":"c1000000-0000-7000-8000-000000000001","campos":{"nombre":"Ana","telefono":"","medidas":"","notas":"","archivada":0,"creado_en":1798100000000}},
+            {"v":1,"op_id":"09000000-0000-7000-8000-000000000059","equipo":"bbbbbbbb-0000-7000-8000-000000000002","reloj":"1798190000000-0000-bbbbbbbb-0000-7000-8000-000000000002","tabla":"clienta","id":"c1000000-0000-7000-8000-000000000001","campos":{"telefono":"999"}}
+          ]},
+          {"ahora": 1798107200000, "operaciones": []}
+        ]
+      },
+      "esperado": {
+        "tablas": {
+          "clienta": [
+            {"id":"c1000000-0000-7000-8000-000000000001","nombre":"Ana","telefono":"999","medidas":"","notas":"","archivada":0,"creado_en":1798100000000}
+          ]
+        },
+        "vigentes": {"mov_stock":[],"mov_dinero":[]},
+        "no_aplicadas": [],
+        "conflictos": [],
+        "reloj": "1798190000000-0000-bbbbbbbb-0000-7000-8000-000000000002"
+      }
+    },
+    {
+      "nombre": "versión 2 con reloj adelantado: sigue sin aplicar aunque pase el tiempo",
+      "entrada": {
+        "equipo": "cccccccc-0000-7000-8000-000000000003",
+        "ultimo": null,
+        "recepciones": [
+          {"ahora": 1798100000000, "operaciones": [
+            {"v":1,"op_id":"09000000-0000-7000-8000-000000000060","equipo":"aaaaaaaa-0000-7000-8000-000000000001","reloj":"1798100000000-0000-aaaaaaaa-0000-7000-8000-000000000001","tabla":"clienta","id":"c1000000-0000-7000-8000-000000000001","campos":{"nombre":"Ana","telefono":"","medidas":"","notas":"","archivada":0,"creado_en":1798100000000}},
+            {"v":2,"op_id":"09000000-0000-7000-8000-000000000061","equipo":"bbbbbbbb-0000-7000-8000-000000000002","reloj":"1798190000000-0000-bbbbbbbb-0000-7000-8000-000000000002","tabla":"clienta","id":"c1000000-0000-7000-8000-000000000001","campos":{"telefono":"999"}}
+          ]},
+          {"ahora": 1798272800000, "operaciones": []}
+        ]
+      },
+      "esperado": {
+        "tablas": {
+          "clienta": [
+            {"id":"c1000000-0000-7000-8000-000000000001","nombre":"Ana","telefono":"","medidas":"","notas":"","archivada":0,"creado_en":1798100000000}
+          ]
+        },
+        "vigentes": {"mov_stock":[],"mov_dinero":[]},
+        "no_aplicadas": ["09000000-0000-7000-8000-000000000061"],
+        "conflictos": [],
+        "reloj": "1798100000000-0000-aaaaaaaa-0000-7000-8000-000000000001"
+      }
+    },
+    {
+      "nombre": "un reloj menor o igual que el propio se acepta sin mirar la hora",
+      "entrada": {
+        "equipo": "cccccccc-0000-7000-8000-000000000003",
+        "ultimo": "1798208000000-0000-cccccccc-0000-7000-8000-000000000003",
+        "recepciones": [
+          {"ahora": 1798100000000, "operaciones": [
+            {"v":1,"op_id":"09000000-0000-7000-8000-000000000062","equipo":"aaaaaaaa-0000-7000-8000-000000000001","reloj":"1798204400000-0000-aaaaaaaa-0000-7000-8000-000000000001","tabla":"clienta","id":"c1000000-0000-7000-8000-000000000001","campos":{"nombre":"Ana","telefono":"","medidas":"","notas":"","archivada":0,"creado_en":1798100000000}}
+          ]}
+        ]
+      },
+      "esperado": {
+        "tablas": {
+          "clienta": [
+            {"id":"c1000000-0000-7000-8000-000000000001","nombre":"Ana","telefono":"","medidas":"","notas":"","archivada":0,"creado_en":1798100000000}
+          ]
+        },
+        "vigentes": {"mov_stock":[],"mov_dinero":[]},
+        "no_aplicadas": [],
+        "conflictos": [],
+        "reloj": "1798208000000-0000-cccccccc-0000-7000-8000-000000000003"
+      }
+    },
+    {
+      "nombre": "ficha con relojes iguales: gana el mayor op_id",
+      "entrada": {
+        "equipo": "cccccccc-0000-7000-8000-000000000003",
+        "ultimo": null,
+        "recepciones": [
+          {"ahora": 1798100001000, "operaciones": [
+            {"v":1,"op_id":"09000000-0000-7000-8000-000000000100","equipo":"aaaaaaaa-0000-7000-8000-000000000001","reloj":"1798100000000-0000-aaaaaaaa-0000-7000-8000-000000000001","tabla":"clienta","id":"c1000000-0000-7000-8000-000000000001","campos":{"nombre":"Ana","telefono":"","medidas":"","notas":"","archivada":0,"creado_en":1798100000000}},
+            {"v":1,"op_id":"09000000-0000-7000-8000-000000000101","equipo":"aaaaaaaa-0000-7000-8000-000000000001","reloj":"1798100000010-0000-aaaaaaaa-0000-7000-8000-000000000001","tabla":"clienta","id":"c1000000-0000-7000-8000-000000000001","campos":{"nombre":"op_id menor"}},
+            {"v":1,"op_id":"09000000-0000-7000-8000-000000000102","equipo":"aaaaaaaa-0000-7000-8000-000000000001","reloj":"1798100000010-0000-aaaaaaaa-0000-7000-8000-000000000001","tabla":"clienta","id":"c1000000-0000-7000-8000-000000000001","campos":{"nombre":"op_id mayor"}}
+          ]}
+        ]
+      },
+      "esperado": {
+        "tablas": {
+          "clienta": [
+            {"id":"c1000000-0000-7000-8000-000000000001","nombre":"op_id mayor","telefono":"","medidas":"","notas":"","archivada":0,"creado_en":1798100000000}
+          ]
+        },
+        "vigentes": {"mov_stock":[],"mov_dinero":[]},
+        "no_aplicadas": [],
+        "conflictos": [],
+        "reloj": "1798100000010-0000-aaaaaaaa-0000-7000-8000-000000000001"
+      }
+    },
+    {
+      "nombre": "movimiento con relojes iguales: queda el de menor op_id",
+      "entrada": {
+        "equipo": "cccccccc-0000-7000-8000-000000000003",
+        "ultimo": null,
+        "recepciones": [
+          {"ahora": 1798100001000, "operaciones": [
+            {"v":1,"op_id":"09000000-0000-7000-8000-000000000103","equipo":"aaaaaaaa-0000-7000-8000-000000000001","reloj":"1798100000010-0000-aaaaaaaa-0000-7000-8000-000000000001","tabla":"mov_stock","id":"e1000000-0000-7000-8000-000000000001","campos":{"articulo_id":"x","tipo":"consumo","cantidad":-1000,"costo":0,"fecha":"2026-12-24","pedido_id":null,"pedido_item_id":null,"grupo_id":"g","nota":"","creado_en":1798100000000}},
+            {"v":1,"op_id":"09000000-0000-7000-8000-000000000104","equipo":"aaaaaaaa-0000-7000-8000-000000000001","reloj":"1798100000010-0000-aaaaaaaa-0000-7000-8000-000000000001","tabla":"mov_stock","id":"e1000000-0000-7000-8000-000000000001","campos":{"articulo_id":"x","tipo":"consumo","cantidad":-2000,"costo":0,"fecha":"2026-12-24","pedido_id":null,"pedido_item_id":null,"grupo_id":"g","nota":"","creado_en":1798100000000}}
+          ]}
+        ]
+      },
+      "esperado": {
+        "tablas": {
+          "mov_stock": [
+            {"id":"e1000000-0000-7000-8000-000000000001","articulo_id":"x","tipo":"consumo","cantidad":-1000,"costo":0,"fecha":"2026-12-24","pedido_id":null,"pedido_item_id":null,"grupo_id":"g","nota":"","creado_en":1798100000000}
+          ]
+        },
+        "vigentes": {"mov_stock":["e1000000-0000-7000-8000-000000000001"],"mov_dinero":[]},
+        "no_aplicadas": [],
+        "conflictos": [{"tabla":"mov_stock","id":"e1000000-0000-7000-8000-000000000001"}],
+        "reloj": "1798100000010-0000-aaaaaaaa-0000-7000-8000-000000000001"
+      }
+    },
+    {
+      "nombre": "el reloj no termina en el equipo de la operación",
+      "entrada": {
+        "equipo": "cccccccc-0000-7000-8000-000000000003",
+        "ultimo": null,
+        "recepciones": [
+          {"ahora": 1798100001000, "operaciones": [
+            {"v":1,"op_id":"09000000-0000-7000-8000-000000000105","equipo":"bbbbbbbb-0000-7000-8000-000000000002","reloj":"1798100000000-0000-aaaaaaaa-0000-7000-8000-000000000001","tabla":"clienta","id":"c1000000-0000-7000-8000-000000000001","campos":{"nombre":"Ana","telefono":"","medidas":"","notas":"","archivada":0,"creado_en":1798100000000}}
+          ]}
+        ]
+      },
+      "esperado": {
+        "tablas": {},
+        "vigentes": {"mov_stock":[],"mov_dinero":[]},
+        "no_aplicadas": ["09000000-0000-7000-8000-000000000105"],
+        "conflictos": [],
+        "reloj": null
+      }
+    },
+    {
+      "nombre": "pedido: null con reloj mayor borra el valor",
+      "entrada": {
+        "equipo": "cccccccc-0000-7000-8000-000000000003",
+        "ultimo": null,
+        "recepciones": [
+          {"ahora": 1798100001000, "operaciones": [
+            {"v":1,"op_id":"09000000-0000-7000-8000-000000000106","equipo":"aaaaaaaa-0000-7000-8000-000000000001","reloj":"1798100000000-0000-aaaaaaaa-0000-7000-8000-000000000001","tabla":"pedido","id":"d1000000-0000-7000-8000-000000000001","campos":{"clienta_id":"c1000000-0000-7000-8000-000000000001","estado":"confirmado","anticipo":5000,"entrega_prometida":"2026-12-30","fecha_cierre":null,"notas":"","ciclo":0,"conserva_consumo":0,"creado_en":1798100000000}},
+            {"v":1,"op_id":"09000000-0000-7000-8000-000000000107","equipo":"aaaaaaaa-0000-7000-8000-000000000001","reloj":"1798100000010-0000-aaaaaaaa-0000-7000-8000-000000000001","tabla":"pedido","id":"d1000000-0000-7000-8000-000000000001","campos":{"estado":"entregado","fecha_cierre":"2026-12-24"}},
+            {"v":1,"op_id":"09000000-0000-7000-8000-000000000108","equipo":"bbbbbbbb-0000-7000-8000-000000000002","reloj":"1798100000020-0000-bbbbbbbb-0000-7000-8000-000000000002","tabla":"pedido","id":"d1000000-0000-7000-8000-000000000001","campos":{"estado":"listo","fecha_cierre":null}}
+          ]}
+        ]
+      },
+      "esperado": {
+        "tablas": {
+          "pedido": [
+            {"id":"d1000000-0000-7000-8000-000000000001","clienta_id":"c1000000-0000-7000-8000-000000000001","estado":"listo","anticipo":5000,"entrega_prometida":"2026-12-30","fecha_cierre":null,"notas":"","ciclo":0,"conserva_consumo":0,"creado_en":1798100000000}
+          ]
+        },
+        "vigentes": {"mov_stock":[],"mov_dinero":[]},
+        "no_aplicadas": [],
+        "conflictos": [],
+        "reloj": "1798100000020-0000-bbbbbbbb-0000-7000-8000-000000000002"
+      }
+    },
+    {
+      "nombre": "pedido: null con reloj menor no borra el valor más nuevo",
+      "entrada": {
+        "equipo": "cccccccc-0000-7000-8000-000000000003",
+        "ultimo": null,
+        "recepciones": [
+          {"ahora": 1798100001000, "operaciones": [
+            {"v":1,"op_id":"09000000-0000-7000-8000-000000000109","equipo":"aaaaaaaa-0000-7000-8000-000000000001","reloj":"1798100000000-0000-aaaaaaaa-0000-7000-8000-000000000001","tabla":"pedido","id":"d1000000-0000-7000-8000-000000000001","campos":{"clienta_id":"c1000000-0000-7000-8000-000000000001","estado":"confirmado","anticipo":5000,"entrega_prometida":"2026-12-30","fecha_cierre":null,"notas":"","ciclo":0,"conserva_consumo":0,"creado_en":1798100000000}},
+            {"v":1,"op_id":"09000000-0000-7000-8000-000000000110","equipo":"aaaaaaaa-0000-7000-8000-000000000001","reloj":"1798100000020-0000-aaaaaaaa-0000-7000-8000-000000000001","tabla":"pedido","id":"d1000000-0000-7000-8000-000000000001","campos":{"estado":"entregado","fecha_cierre":"2026-12-24"}},
+            {"v":1,"op_id":"09000000-0000-7000-8000-000000000111","equipo":"bbbbbbbb-0000-7000-8000-000000000002","reloj":"1798100000010-0000-bbbbbbbb-0000-7000-8000-000000000002","tabla":"pedido","id":"d1000000-0000-7000-8000-000000000001","campos":{"estado":"listo","fecha_cierre":null,"entrega_prometida":null}}
+          ]}
+        ]
+      },
+      "esperado": {
+        "tablas": {
+          "pedido": [
+            {"id":"d1000000-0000-7000-8000-000000000001","clienta_id":"c1000000-0000-7000-8000-000000000001","estado":"entregado","anticipo":5000,"entrega_prometida":null,"fecha_cierre":"2026-12-24","notas":"","ciclo":0,"conserva_consumo":0,"creado_en":1798100000000}
+          ]
+        },
+        "vigentes": {"mov_stock":[],"mov_dinero":[]},
+        "no_aplicadas": [],
+        "conflictos": [],
+        "reloj": "1798100000020-0000-aaaaaaaa-0000-7000-8000-000000000001"
+      }
+    },
+    {
+      "nombre": "pedido: un campo ausente no se toca",
+      "entrada": {
+        "equipo": "cccccccc-0000-7000-8000-000000000003",
+        "ultimo": null,
+        "recepciones": [
+          {"ahora": 1798100001000, "operaciones": [
+            {"v":1,"op_id":"09000000-0000-7000-8000-000000000112","equipo":"aaaaaaaa-0000-7000-8000-000000000001","reloj":"1798100000000-0000-aaaaaaaa-0000-7000-8000-000000000001","tabla":"pedido","id":"d1000000-0000-7000-8000-000000000001","campos":{"clienta_id":"c1000000-0000-7000-8000-000000000001","estado":"confirmado","anticipo":5000,"entrega_prometida":"2026-12-30","fecha_cierre":null,"notas":"","ciclo":0,"conserva_consumo":0,"creado_en":1798100000000}},
+            {"v":1,"op_id":"09000000-0000-7000-8000-000000000113","equipo":"aaaaaaaa-0000-7000-8000-000000000001","reloj":"1798100000010-0000-aaaaaaaa-0000-7000-8000-000000000001","tabla":"pedido","id":"d1000000-0000-7000-8000-000000000001","campos":{"estado":"entregado","fecha_cierre":"2026-12-24"}},
+            {"v":1,"op_id":"09000000-0000-7000-8000-000000000114","equipo":"bbbbbbbb-0000-7000-8000-000000000002","reloj":"1798100000020-0000-bbbbbbbb-0000-7000-8000-000000000002","tabla":"pedido","id":"d1000000-0000-7000-8000-000000000001","campos":{"notas":"x"}}
+          ]}
+        ]
+      },
+      "esperado": {
+        "tablas": {
+          "pedido": [
+            {"id":"d1000000-0000-7000-8000-000000000001","clienta_id":"c1000000-0000-7000-8000-000000000001","estado":"entregado","anticipo":5000,"entrega_prometida":"2026-12-30","fecha_cierre":"2026-12-24","notas":"x","ciclo":0,"conserva_consumo":0,"creado_en":1798100000000}
+          ]
+        },
+        "vigentes": {"mov_stock":[],"mov_dinero":[]},
+        "no_aplicadas": [],
+        "conflictos": [],
+        "reloj": "1798100000020-0000-bbbbbbbb-0000-7000-8000-000000000002"
+      }
+    },
+    {
+      "nombre": "números que no son enteros del contrato: -0, decimales, exponente y fuera de 64 bits",
+      "entrada": {
+        "equipo": "cccccccc-0000-7000-8000-000000000003",
+        "ultimo": null,
+        "recepciones": [
+          {"ahora": 1798100001000, "operaciones": [
+            {"v":1,"op_id":"09000000-0000-7000-8000-000000000115","equipo":"aaaaaaaa-0000-7000-8000-000000000001","reloj":"1798100000000-0000-aaaaaaaa-0000-7000-8000-000000000001","tabla":"ajustes","id":"ajustes","campos":{"valor_hora":-0}},
+            {"v":1,"op_id":"09000000-0000-7000-8000-000000000116","equipo":"aaaaaaaa-0000-7000-8000-000000000001","reloj":"1798100000000-0000-aaaaaaaa-0000-7000-8000-000000000001","tabla":"ajustes","id":"ajustes","campos":{"valor_hora":5.0}},
+            {"v":1,"op_id":"09000000-0000-7000-8000-000000000117","equipo":"aaaaaaaa-0000-7000-8000-000000000001","reloj":"1798100000000-0000-aaaaaaaa-0000-7000-8000-000000000001","tabla":"ajustes","id":"ajustes","campos":{"valor_hora":5e0}},
+            {"v":1,"op_id":"09000000-0000-7000-8000-000000000118","equipo":"aaaaaaaa-0000-7000-8000-000000000001","reloj":"1798100000000-0000-aaaaaaaa-0000-7000-8000-000000000001","tabla":"ajustes","id":"ajustes","campos":{"valor_hora":1500.0}},
+            {"v":1,"op_id":"09000000-0000-7000-8000-000000000119","equipo":"aaaaaaaa-0000-7000-8000-000000000001","reloj":"1798100000000-0000-aaaaaaaa-0000-7000-8000-000000000001","tabla":"ajustes","id":"ajustes","campos":{"valor_hora":1e3}},
+            {"v":1,"op_id":"09000000-0000-7000-8000-000000000120","equipo":"aaaaaaaa-0000-7000-8000-000000000001","reloj":"1798100000000-0000-aaaaaaaa-0000-7000-8000-000000000001","tabla":"ajustes","id":"ajustes","campos":{"valor_hora":9223372036854775808}},
+            {"v":1,"op_id":"09000000-0000-7000-8000-000000000121","equipo":"aaaaaaaa-0000-7000-8000-000000000001","reloj":"1798100000000-0000-aaaaaaaa-0000-7000-8000-000000000001","tabla":"ajustes","id":"ajustes","campos":{"valor_hora":-9223372036854775809}},
+            {"v":1,"op_id":"09000000-0000-7000-8000-000000000122","equipo":"aaaaaaaa-0000-7000-8000-000000000001","reloj":"1798100000000-0000-aaaaaaaa-0000-7000-8000-000000000001","tabla":"mov_stock","id":"e1000000-0000-7000-8000-000000000001","campos":{"articulo_id":"x","tipo":"consumo","cantidad":-0,"costo":0,"fecha":"2026-12-24","pedido_id":null,"pedido_item_id":null,"grupo_id":"g","nota":"","creado_en":1798100000000}},
+            {"v":1,"op_id":"09000000-0000-7000-8000-000000000123","equipo":"aaaaaaaa-0000-7000-8000-000000000001","reloj":"1798100000000-0000-aaaaaaaa-0000-7000-8000-000000000001","tabla":"clienta","id":"c1000000-0000-7000-8000-000000000001","campos":{"archivada":-0}}
+          ]}
+        ]
+      },
+      "esperado": {
+        "tablas": {},
+        "vigentes": {"mov_stock":[],"mov_dinero":[]},
+        "no_aplicadas": ["09000000-0000-7000-8000-000000000115","09000000-0000-7000-8000-000000000116","09000000-0000-7000-8000-000000000117","09000000-0000-7000-8000-000000000118","09000000-0000-7000-8000-000000000119","09000000-0000-7000-8000-000000000120","09000000-0000-7000-8000-000000000121","09000000-0000-7000-8000-000000000122","09000000-0000-7000-8000-000000000123"],
+        "conflictos": [],
+        "reloj": null
+      }
+    },
+    {
+      "nombre": "los extremos de 64 bits sí son enteros",
+      "entrada": {
+        "equipo": "cccccccc-0000-7000-8000-000000000003",
+        "ultimo": null,
+        "recepciones": [
+          {"ahora": 1798100001000, "operaciones": [
+            {"v":1,"op_id":"09000000-0000-7000-8000-000000000124","equipo":"aaaaaaaa-0000-7000-8000-000000000001","reloj":"1798100000000-0000-aaaaaaaa-0000-7000-8000-000000000001","tabla":"mov_stock","id":"e1000000-0000-7000-8000-000000000001","campos":{"articulo_id":"x","tipo":"consumo","cantidad":-9223372036854775808,"costo":9223372036854775807,"fecha":"2026-12-24","pedido_id":null,"pedido_item_id":null,"grupo_id":"g","nota":"","creado_en":1798100000000}}
+          ]}
+        ]
+      },
+      "esperado": {
+        "tablas": {
+          "mov_stock": [
+            {"id":"e1000000-0000-7000-8000-000000000001","articulo_id":"x","tipo":"consumo","cantidad":-9223372036854775808,"costo":9223372036854775807,"fecha":"2026-12-24","pedido_id":null,"pedido_item_id":null,"grupo_id":"g","nota":"","creado_en":1798100000000}
+          ]
+        },
+        "vigentes": {"mov_stock":["e1000000-0000-7000-8000-000000000001"],"mov_dinero":[]},
+        "no_aplicadas": [],
+        "conflictos": [],
+        "reloj": "1798100000000-0000-aaaaaaaa-0000-7000-8000-000000000001"
+      }
+    },
+    {
+      "nombre": "ficha con valor fuera de lista o fecha inválida",
+      "entrada": {
+        "equipo": "cccccccc-0000-7000-8000-000000000003",
+        "ultimo": null,
+        "recepciones": [
+          {"ahora": 1798100001000, "operaciones": [
+            {"v":1,"op_id":"09000000-0000-7000-8000-000000000125","equipo":"aaaaaaaa-0000-7000-8000-000000000001","reloj":"1798100000000-0000-aaaaaaaa-0000-7000-8000-000000000001","tabla":"pedido","id":"d1000000-0000-7000-8000-000000000001","campos":{"estado":"perdido"}},
+            {"v":1,"op_id":"09000000-0000-7000-8000-000000000126","equipo":"aaaaaaaa-0000-7000-8000-000000000001","reloj":"1798100000000-0000-aaaaaaaa-0000-7000-8000-000000000001","tabla":"articulo","id":"a","campos":{"unidad":"pulgada"}},
+            {"v":1,"op_id":"09000000-0000-7000-8000-000000000127","equipo":"aaaaaaaa-0000-7000-8000-000000000001","reloj":"1798100000000-0000-aaaaaaaa-0000-7000-8000-000000000001","tabla":"pedido","id":"d1000000-0000-7000-8000-000000000001","campos":{"entrega_prometida":"2026-02-30"}},
+            {"v":1,"op_id":"09000000-0000-7000-8000-000000000128","equipo":"aaaaaaaa-0000-7000-8000-000000000001","reloj":"1798100000000-0000-aaaaaaaa-0000-7000-8000-000000000001","tabla":"pedido","id":"d1000000-0000-7000-8000-000000000001","campos":{"fecha_cierre":"24-12-2026"}}
+          ]}
+        ]
+      },
+      "esperado": {
+        "tablas": {},
+        "vigentes": {"mov_stock":[],"mov_dinero":[]},
+        "no_aplicadas": ["09000000-0000-7000-8000-000000000125","09000000-0000-7000-8000-000000000126","09000000-0000-7000-8000-000000000127","09000000-0000-7000-8000-000000000128"],
+        "conflictos": [],
+        "reloj": null
+      }
+    },
+    {
+      "nombre": "una clave de primer nivel desconocida se ignora",
+      "entrada": {
+        "equipo": "cccccccc-0000-7000-8000-000000000003",
+        "ultimo": null,
+        "recepciones": [
+          {"ahora": 1798100001000, "operaciones": [
+            {"v":1,"op_id":"09000000-0000-7000-8000-000000000129","equipo":"aaaaaaaa-0000-7000-8000-000000000001","reloj":"1798100000000-0000-aaaaaaaa-0000-7000-8000-000000000001","tabla":"clienta","id":"c1000000-0000-7000-8000-000000000001","nueva":1,"campos":{"nombre":"Ana","telefono":"","medidas":"","notas":"","archivada":0,"creado_en":1798100000000}}
+          ]}
+        ]
+      },
+      "esperado": {
+        "tablas": {
+          "clienta": [
+            {"id":"c1000000-0000-7000-8000-000000000001","nombre":"Ana","telefono":"","medidas":"","notas":"","archivada":0,"creado_en":1798100000000}
+          ]
+        },
+        "vigentes": {"mov_stock":[],"mov_dinero":[]},
+        "no_aplicadas": [],
+        "conflictos": [],
+        "reloj": "1798100000000-0000-aaaaaaaa-0000-7000-8000-000000000001"
+      }
+    },
+    {
+      "nombre": "versión 2 con una clave de primer nivel desconocida: se guarda sin aplicar",
+      "entrada": {
+        "equipo": "cccccccc-0000-7000-8000-000000000003",
+        "ultimo": null,
+        "recepciones": [
+          {"ahora": 1798100001000, "operaciones": [
+            {"v":2,"op_id":"09000000-0000-7000-8000-000000000130","equipo":"aaaaaaaa-0000-7000-8000-000000000001","reloj":"1798100000000-0000-aaaaaaaa-0000-7000-8000-000000000001","tabla":"clienta","id":"c1000000-0000-7000-8000-000000000001","nueva":[1],"campos":{"apodo":{"a":1.50}}}
+          ]}
+        ]
+      },
+      "esperado": {
+        "tablas": {},
+        "vigentes": {"mov_stock":[],"mov_dinero":[]},
+        "no_aplicadas": ["09000000-0000-7000-8000-000000000130"],
+        "conflictos": [],
+        "reloj": null
+      }
+    }
+  ]
+}

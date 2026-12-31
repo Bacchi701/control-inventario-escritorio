@@ -1,0 +1,26 @@
+[workspace]
+resolver = "3"
+members = ["crates/nucleo", "crates/plataforma", "crates/red", "crates/ventana"]
+
+[workspace.package]
+version = "0.2.0"
+edition = "2024"
+rust-version = "1.95"
+publish = false
+
+[workspace.lints.rust]
+unsafe_code = "deny"
+
+# Sin información de depuración pesada: la carpeta target ocupa mucho menos.
+[profile.dev]
+debug = "line-tables-only"
+incremental = false
+
+[profile.dev.package."*"]
+debug = false
+
+[profile.release]
+lto = "thin"
+codegen-units = 1
+panic = "abort"
+strip = true

@@ -1,0 +1,118 @@
+{
+ "huella": [
+  {
+   "texto": "__79_Pv6-fj39vX08_Lx8O_u7ezr6uno5-bl5OPi4eA",
+   "huella": "7ac21015d6000ce73d6f61c420ff4d5f0f3cc816da25b10726b74e8961cd925c"
+  },
+  {
+   "texto": "codigo-de-instalacion",
+   "huella": "1ae218a126019c78bad47dfab7bcaf34f6ce4025d04024a0f6341ff43250d620"
+  }
+ ],
+ "cifrado": [
+  {
+   "nombre": "operacion",
+   "clave": "AAECAwQFBgcICQoLDA0ODxAREhMUFRYXGBkaGxwdHh8",
+   "nonce": "AQEBAQEBAQEBAQEB",
+   "autenticado": "taller|1|op|11111111-1111-4111-8111-111111111111|019b0000-0000-7000-8000-000000000001",
+   "claro": "{\"v\":1,\"op_id\":\"019b0000-0000-7000-8000-000000000001\",\"equipo\":\"aaaaaaaa-0000-7000-8000-000000000001\",\"reloj\":\"1798100000000-0000-aaaaaaaa-0000-7000-8000-000000000001\",\"tabla\":\"clienta\",\"id\":\"019b0000-0000-7000-8000-000000000002\",\"campos\":{\"nombre\":\"Zoë Nguyễn · Peñalolén\",\"telefono\":\"\"}}",
+   "cifrado": "AQEBAQEBAQEBAQEBDOGTF1K0RES7JDhxfEVo-vtftrmhsybs3us33K0kyQGc5k931qZqHmgSx-8Clb5Au9V4PGzTo3yMA01OqACx_WsOIdnkRKgMyA1wZhjGEobMka2oV_9tCN1w64nJEmCtofoPoYyOs9qelJuqbzYXIgFps8jkYl9C0kzQ4l0lA2Sywf1LQnI61pgZzKYbnk69srWyqLzjmJ--dg106EqRIXEwozWD8HfOGCHqW0bLVX8VhyASU-r6gJpI_-WkuKBuGUAn_m5_UYk0skbt_xi7mX_C7aGeO-4wOXJRr8rnuApKvINmdEQsXSyidkbcbW0R1nRp6gYjbPwDaIrb6zr6fnL6bWJ8mc8EjIh0BWJPfg0oFB6gCeDdwk1PwsCj5aEMx3ZkDzZecWapP-CE9iK4YKF71d_ZNOs"
+  },
+  {
+   "nombre": "nombre de equipo",
+   "clave": "AAECAwQFBgcICQoLDA0ODxAREhMUFRYXGBkaGxwdHh8",
+   "nonce": "AgICAgICAgICAgIC",
+   "autenticado": "taller|1|equipo|11111111-1111-4111-8111-111111111111|22222222-2222-4222-8222-222222222222",
+   "claro": "Celular de Rosa",
+   "cifrado": "AgICAgICAgICAgIC2E11ztW4Q3uv4IKqXAq7FgRgj40gYpjitBY2diKvuw"
+  }
+ ],
+ "descifrado_falla": [
+  {
+   "nombre": "un byte cambiado",
+   "clave": "AAECAwQFBgcICQoLDA0ODxAREhMUFRYXGBkaGxwdHh8",
+   "autenticado": "taller|1|op|11111111-1111-4111-8111-111111111111|019b0000-0000-7000-8000-000000000001",
+   "cifrado": "AQEBAQEBAQEBAQEBDOGTF1K0RES6JDhxfEVo-vtftrmhsybs3us33K0kyQGc5k931qZqHmgSx-8Clb5Au9V4PGzTo3yMA01OqACx_WsOIdnkRKgMyA1wZhjGEobMka2oV_9tCN1w64nJEmCtofoPoYyOs9qelJuqbzYXIgFps8jkYl9C0kzQ4l0lA2Sywf1LQnI61pgZzKYbnk69srWyqLzjmJ--dg106EqRIXEwozWD8HfOGCHqW0bLVX8VhyASU-r6gJpI_-WkuKBuGUAn_m5_UYk0skbt_xi7mX_C7aGeO-4wOXJRr8rnuApKvINmdEQsXSyidkbcbW0R1nRp6gYjbPwDaIrb6zr6fnL6bWJ8mc8EjIh0BWJPfg0oFB6gCeDdwk1PwsCj5aEMx3ZkDzZecWapP-CE9iK4YKF71d_ZNOs"
+  },
+  {
+   "nombre": "otro op_id",
+   "clave": "AAECAwQFBgcICQoLDA0ODxAREhMUFRYXGBkaGxwdHh8",
+   "autenticado": "taller|1|op|11111111-1111-4111-8111-111111111111|019b0000-0000-7000-8000-000000000002",
+   "cifrado": "AQEBAQEBAQEBAQEBDOGTF1K0RES7JDhxfEVo-vtftrmhsybs3us33K0kyQGc5k931qZqHmgSx-8Clb5Au9V4PGzTo3yMA01OqACx_WsOIdnkRKgMyA1wZhjGEobMka2oV_9tCN1w64nJEmCtofoPoYyOs9qelJuqbzYXIgFps8jkYl9C0kzQ4l0lA2Sywf1LQnI61pgZzKYbnk69srWyqLzjmJ--dg106EqRIXEwozWD8HfOGCHqW0bLVX8VhyASU-r6gJpI_-WkuKBuGUAn_m5_UYk0skbt_xi7mX_C7aGeO-4wOXJRr8rnuApKvINmdEQsXSyidkbcbW0R1nRp6gYjbPwDaIrb6zr6fnL6bWJ8mc8EjIh0BWJPfg0oFB6gCeDdwk1PwsCj5aEMx3ZkDzZecWapP-CE9iK4YKF71d_ZNOs"
+  },
+  {
+   "nombre": "otro espacio",
+   "clave": "AAECAwQFBgcICQoLDA0ODxAREhMUFRYXGBkaGxwdHh8",
+   "autenticado": "taller|1|op|11111111-1112-4111-8111-111111111111|019b0000-0000-7000-8000-000000000001",
+   "cifrado": "AQEBAQEBAQEBAQEBDOGTF1K0RES7JDhxfEVo-vtftrmhsybs3us33K0kyQGc5k931qZqHmgSx-8Clb5Au9V4PGzTo3yMA01OqACx_WsOIdnkRKgMyA1wZhjGEobMka2oV_9tCN1w64nJEmCtofoPoYyOs9qelJuqbzYXIgFps8jkYl9C0kzQ4l0lA2Sywf1LQnI61pgZzKYbnk69srWyqLzjmJ--dg106EqRIXEwozWD8HfOGCHqW0bLVX8VhyASU-r6gJpI_-WkuKBuGUAn_m5_UYk0skbt_xi7mX_C7aGeO-4wOXJRr8rnuApKvINmdEQsXSyidkbcbW0R1nRp6gYjbPwDaIrb6zr6fnL6bWJ8mc8EjIh0BWJPfg0oFB6gCeDdwk1PwsCj5aEMx3ZkDzZecWapP-CE9iK4YKF71d_ZNOs"
+  },
+  {
+   "nombre": "otra clave",
+   "clave": "__79_Pv6-fj39vX08_Lx8O_u7ezr6uno5-bl5OPi4eA",
+   "autenticado": "taller|1|op|11111111-1111-4111-8111-111111111111|019b0000-0000-7000-8000-000000000001",
+   "cifrado": "AQEBAQEBAQEBAQEBDOGTF1K0RES7JDhxfEVo-vtftrmhsybs3us33K0kyQGc5k931qZqHmgSx-8Clb5Au9V4PGzTo3yMA01OqACx_WsOIdnkRKgMyA1wZhjGEobMka2oV_9tCN1w64nJEmCtofoPoYyOs9qelJuqbzYXIgFps8jkYl9C0kzQ4l0lA2Sywf1LQnI61pgZzKYbnk69srWyqLzjmJ--dg106EqRIXEwozWD8HfOGCHqW0bLVX8VhyASU-r6gJpI_-WkuKBuGUAn_m5_UYk0skbt_xi7mX_C7aGeO-4wOXJRr8rnuApKvINmdEQsXSyidkbcbW0R1nRp6gYjbPwDaIrb6zr6fnL6bWJ8mc8EjIh0BWJPfg0oFB6gCeDdwk1PwsCj5aEMx3ZkDzZecWapP-CE9iK4YKF71d_ZNOs"
+  },
+  {
+   "nombre": "cortado",
+   "clave": "AAECAwQFBgcICQoLDA0ODxAREhMUFRYXGBkaGxwdHh8",
+   "autenticado": "taller|1|op|11111111-1111-4111-8111-111111111111|019b0000-0000-7000-8000-000000000001",
+   "cifrado": "AQEBAQEBAQEBAQEBDOGTF1K0RES7JD"
+  },
+  {
+   "nombre": "vacio",
+   "clave": "AAECAwQFBgcICQoLDA0ODxAREhMUFRYXGBkaGxwdHh8",
+   "autenticado": "taller|1|op|11111111-1111-4111-8111-111111111111|019b0000-0000-7000-8000-000000000001",
+   "cifrado": ""
+  }
+ ],
+ "codigos": [
+  {
+   "codigo": "taller:1:eyJ0IjoidiIsInUiOiJodHRwczovL3RhbGxlci5lamVtcGxvLndvcmtlcnMuZGV2IiwiZSI6IjExMTExMTExLTExMTEtNDExMS04MTExLTExMTExMTExMTExMSIsImsiOiJBQUVDQXdRRkJnY0lDUW9MREEwT0R4QVJFaE1VRlJZWEdCa2FHeHdkSGg4IiwiaSI6IkJ3Y0hCd2NIQndjSEJ3Y0hCd2NIQndjSEJ3Y0hCd2NIQndjSEJ3Y0hCd2MifQ",
+   "contenido": {
+    "t": "v",
+    "u": "https://taller.ejemplo.workers.dev",
+    "e": "11111111-1111-4111-8111-111111111111",
+    "k": "AAECAwQFBgcICQoLDA0ODxAREhMUFRYXGBkaGxwdHh8",
+    "i": "BwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwc"
+   }
+  },
+  {
+   "codigo": "taller:1:eyJ0IjoiciIsInUiOiJodHRwczovL3RhbGxlci5lamVtcGxvLndvcmtlcnMuZGV2IiwiZSI6IjExMTExMTExLTExMTEtNDExMS04MTExLTExMTExMTExMTExMSIsImsiOiJBQUVDQXdRRkJnY0lDUW9MREEwT0R4QVJFaE1VRlJZWEdCa2FHeHdkSGg4IiwiciI6IkNRa0pDUWtKQ1FrSkNRa0pDUWtKQ1FrSkNRa0pDUWtKQ1FrSkNRa0pDUWsifQ",
+   "contenido": {
+    "t": "r",
+    "u": "https://taller.ejemplo.workers.dev",
+    "e": "11111111-1111-4111-8111-111111111111",
+    "k": "AAECAwQFBgcICQoLDA0ODxAREhMUFRYXGBkaGxwdHh8",
+    "r": "CQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQk"
+   }
+  },
+  {
+   "codigo": "taller:1:eyJ0IjoiYSIsInUiOiJodHRwczovL3RhbGxlci5lamVtcGxvLndvcmtlcnMuZGV2IiwiYyI6ImNvZGlnby1kZS1pbnN0YWxhY2lvbiJ9",
+   "contenido": {
+    "t": "a",
+    "u": "https://taller.ejemplo.workers.dev",
+    "c": "codigo-de-instalacion"
+   }
+  },
+  {
+   "codigo": " taller:1:eyJ0IjoiYSI\nsInUiOiJodHRwczovL3RhbGxlci5lamVtcGxvLndvcmtlcnMuZGV2IiwiYyI6ImNvZGlnby1kZS1pbnN0YWxhY2lvbiJ9\r\n",
+   "contenido": {
+    "t": "a",
+    "u": "https://taller.ejemplo.workers.dev",
+    "c": "codigo-de-instalacion"
+   }
+  }
+ ],
+ "codigos_invalidos": [
+  "",
+  "taller:1:",
+  "taller:2:eyJ0IjoiYSIsInUiOiJodHRwczovL3RhbGxlci5lamVtcGxvLndvcmtlcnMuZGV2IiwiYyI6ImNvZGlnby1kZS1pbnN0YWxhY2lvbiJ9",
+  "taller:1:eyJ0IjoiYSIsInUiOiJodHRwOi8vdGFsbGVyLmVqZW1wbG8ud29ya2Vycy5kZXYiLCJjIjoiY29kaWdvLWRlLWluc3RhbGFjaW9uIn0",
+  "taller:1:eyJ0IjoiYSIsInUiOiJodHRwczovL3RhbGxlci5lamVtcGxvLndvcmtlcnMuZGV2LyIsImMiOiJjb2RpZ28tZGUtaW5zdGFsYWNpb24ifQ",
+  "taller:1:eyJ0IjoidiIsInUiOiJodHRwczovL3RhbGxlci5lamVtcGxvLndvcmtlcnMuZGV2IiwiZSI6IjExMTExMTExLTExMTEtNDExMS04MTExLTExMTExMTExMTExMSIsImsiOiJjb3J0YSIsImkiOiJCd2NIQndjSEJ3Y0hCd2NIQndjSEJ3Y0hCd2NIQndjSEJ3Y0hCd2NIQndjIn0",
+  "taller:1:eyJ0IjoidiIsInUiOiJodHRwczovL3RhbGxlci5lamVtcGxvLndvcmtlcnMuZGV2IiwiZSI6Im5vLWVzLXV1aWQiLCJrIjoiQUFFQ0F3UUZCZ2NJQ1FvTERBME9EeEFSRWhNVUZSWVhHQmthR3h3ZEhoOCIsImkiOiJCd2NIQndjSEJ3Y0hCd2NIQndjSEJ3Y0hCd2NIQndjSEJ3Y0hCd2NIQndjIn0",
+  "taller:1:eyJ0IjoieiIsInUiOiJodHRwczovL3RhbGxlci5lamVtcGxvLndvcmtlcnMuZGV2In0",
+  "taller:1:eyJ0IjoidiIsInUiOiJodHRwczovL3RhbGxlci5lamVtcGxvLndvcmtlcnMuZGV2IiwiZSI6IjExMTExMTExLTExMTEtNDExMS04MTExLTExMTExMTExMTExMSIsImsiOiJBQUVDQXdRRkJnY0lDUW9MREEwT0R4QVJFaE1VRlJZWEdCa2FHeHdkSGg4In0",
+  "https://ejemplo.com"
+ ]
+}

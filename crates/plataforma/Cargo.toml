@@ -1,0 +1,21 @@
+[package]
+name = "plataforma"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+publish.workspace = true
+
+[lints]
+workspace = true
+
+[dependencies]
+nucleo = { path = "../nucleo" }
+windows-sys = { version = "0.61", features = [
+    "Win32_Foundation",
+    "Win32_Security_Cryptography",
+    "Win32_UI_WindowsAndMessaging",
+] }
+zeroize = "1"
+
+[dev-dependencies]
+tempfile = "3"

@@ -1,0 +1,182 @@
+import { Tema } from "tema.slint";
+import { Boton, TipoBoton, Capas } from "comun.slint";
+import { Lista, FilaLista, FilaSuceso } from "lista.slint";
+import { Dialogo, FilaForm, CampoForm, ClaseCampo, Opcion, Formularios } from "formulario.slint";
+import { VistaPedidos, Pedidos, DetallePedido, LineaDetalle } from "pedidos.slint";
+import { VistaInventario, VistaClientas, VistaHoy, VistaDinero, VistaHistorial, VistaAjustes, Inventario, Clientas, Dinero, Historial, Hoy, Ajustes, Cifra, Ficha, SeccionHoy } from "vistas.slint";
+import { Palette } from "std-widgets.slint";
+
+export { Tema, Formularios, Pedidos, Inventario, Clientas, Dinero, Historial, Hoy, Ajustes, Capas, Palette }
+export { AvisoCelular, FilaEquipo } from "vistas.slint";
+
+component Destino inherits FocusScope {
+    in property <string> texto;
+    in property <bool> actual;
+    callback pulsado();
+    enabled: Capas.actual == 0;
+    focus-on-click: false;
+    height: 36px;
+    accessible-role: tab;
+    accessible-label: root.texto;
+    accessible-item-selected: root.actual;
+    accessible-enabled: root.enabled;
+    accessible-action-default => { if (root.enabled) { root.pulsado(); } }
+    key-pressed(e) => { if (e.text == Key.Return || e.text == " ") { if (!e.repeat) { root.pulsado(); } return accept; } reject }
+    Rectangle {
+        border-radius: Tema.radio;
+        border-width: root.has-focus ? 2px : 0px;
+        border-color: Tema.azul;
+        background: root.actual ? Tema.elegido : t.pressed ? Tema.presionado : t.has-hover ? Tema.encima : transparent;
+        Text {
+            x: 12px;
+            text: root.texto;
+            font-size: Tema.cuerpo;
+            font-weight: root.actual ? 600 : 500;
+            color: root.actual ? Tema.azul : Tema.tinta;
+        }
+    }
+    t := TouchArea { enabled: root.enabled; mouse-cursor: pointer; clicked => { root.pulsado(); } }
+}
+
+export component Principal inherits Window {
+    title: "Taller";
+    icon: @image-url("../recursos/taller.png");
+    preferred-width: 1180px;
+    preferred-height: 760px;
+    min-width: 960px;
+    min-height: 600px;
+    background: Tema.fondo;
+    default-font-family: "Segoe UI";
+    default-font-size: 15px;
+
+    in-out property <int> pantalla: 0;        // 0 Hoy … 5 Historial, 6 Ajustes
+    in property <bool> dialogo;
+    in property <string> d-titulo;
+    in property <string> d-texto;
+    in property <[FilaForm]> d-filas;
+    in property <string> d-aceptar;
+    in property <string> d-cancelar;
+    in property <bool> d-peligro;
+    in property <bool> d-compacto;
+    in property <string> aviso;
+    in property <bool> aviso-deshacer;
+    in property <bool> ocupado;
+    in-out property <bool> sin-movimiento <=> Tema.sin-movimiento;
+    callback ir(int);
+    callback crear();
+    callback deshacer-ultimo();
+    callback cerrar-aviso();
+
+    // Capa transparente tras una escritura o un diálogo: el segundo clic de un doble clic no pasa.
+    property <bool> protegida;
+    public function proteger() { root.protegida = true; reloj.restart(); if (Capas.boton-con-foco) { root.devolver-foco(); } }
+    // Se quitó del formulario una fila que quizá tenía el foco.
+    property <int> recuperar;
+    public function recuperar-foco() { if (root.dialogo) { root.recuperar += 1; } else { root.devolver-foco(); } }
+    // Llegaron cambios y la fila con el foco pudo rehacerse.
+    public function recuperar-fila() { if (Capas.fila-con-foco) { Capas.fila-con-foco = false; root.devolver-foco(); } }
+    reloj := Timer {
+        interval: 400ms;
+        running: root.protegida;
+        triggered => { root.protegida = false; }
+    }
+
+    // Las teclas solo llegan al elemento con foco: si este desaparece, vuelve a los atajos.
+    property <bool> editando: Pedidos.editando;
+    function devolver-foco() { if (!root.dialogo && !root.ocupado) { teclas.focus(); } }
+    changed dialogo => { if (!root.dialogo) { root.devolver-foco(); } }
+    changed ocupado => { if (!root.ocupado) { root.devolver-foco(); } }
+    changed editando => { if (!root.editando) { root.devolver-foco(); } }
+    changed pantalla => { root.devolver-foco(); }
+    changed aviso => { if (root.aviso == "" && Capas.boton-con-foco) { root.devolver-foco(); } }
+
+    changed width => { Tema.ancho-lista = clamp((self.width - 177px) * 0.38, 310px, 430px); }
+    out property <bool> atajos-con-foco: teclas.has-focus;
+    forward-focus: teclas;
+    teclas := FocusScope {
+        focus-on-click: false;
+        focus-on-tab-navigation: false;
+        key-pressed(e) => {
+            if (Capas.actual != 0) { return reject; }
+            if (e.modifiers.control && !e.modifiers.alt) {
+                if (e.text == "1") { root.ir(0); return accept; }
+                if (e.text == "2") { root.ir(1); return accept; }
+                if (e.text == "3") { root.ir(2); return accept; }
+                if (e.text == "4") { root.ir(3); return accept; }
+                if (e.text == "5") { root.ir(4); return accept; }
+                if (e.text == "6") { root.ir(5); return accept; }
+                if (e.text == "n" || e.text == "N") { if (!e.repeat) { root.crear(); } return accept; }
+                if (e.text == "s" || e.text == "S") { if (!e.repeat && Pedidos.editando && root.pantalla == 1) { Formularios.aceptar(); } return accept; }
+                if (e.text == "f" || e.text == "F") {
+                    if (root.pantalla == 1 && !Pedidos.editando) { vp.enfocar-busqueda(); }
+                    if (root.pantalla == 2) { vi.enfocar-busqueda(); }
+                    if (root.pantalla == 3) { vc.enfocar-busqueda(); }
+                    return accept;
+                }
+            }
+            if (e.text == Key.Escape && Pedidos.editando && root.pantalla == 1) { if (!e.repeat) { Formularios.cerrar(); } return accept; }
+            reject
+        }
+        HorizontalLayout {
+            x: 0; y: 0;
+            VerticalLayout {
+                width: 176px;
+                padding: 16px; padding-top: 24px; spacing: 4px;
+                accessible-role: tab-list;
+                HorizontalLayout { padding-left: 12px; vertical-stretch: 0; Text { text: "Taller"; font-size: 20px; font-weight: 600; color: Tema.tinta; height: 40px; vertical-stretch: 0; } }
+                for n[i] in ["Hoy", "Pedidos", "Inventario", "Clientas", "Dinero", "Historial"]: Destino { texto: n; actual: root.pantalla == i; pulsado => { root.ir(i); } }
+                Rectangle { vertical-stretch: 1; }
+                Destino { texto: "Ajustes"; actual: root.pantalla == 6; pulsado => { root.ir(6); } }
+            }
+            Rectangle { width: 1px; background: Tema.linea; }
+            VerticalLayout {
+            horizontal-stretch: 1;
+            Rectangle {
+                vertical-stretch: 1;
+                if root.pantalla == 0: VistaHoy { }
+                vp := VistaPedidos { visible: root.pantalla == 1; }
+                vi := VistaInventario { visible: root.pantalla == 2; }
+                vc := VistaClientas { visible: root.pantalla == 3; }
+                if root.pantalla == 4: VistaDinero { }
+                if root.pantalla == 5: VistaHistorial { }
+                if root.pantalla == 6: VistaAjustes { }
+            }
+            // Aviso breve con Deshacer, en su propia franja: no tapa lo que ella escribe.
+            if root.aviso != "": Rectangle {
+                    height: 56px;
+                    vertical-stretch: 0;
+                    background: Tema.oscuro ? #EDF1F5 : #16202E;
+                    accessible-role: text;
+                    accessible-label: root.aviso;
+                    av := HorizontalLayout {
+                        padding: 8px; padding-left: 16px; spacing: 16px;
+                        Text { text: root.aviso; font-size: Tema.cuerpo; color: Tema.oscuro ? #16202E : #FFFFFF; vertical-alignment: center; overflow: elide; min-width: 60px; horizontal-stretch: 1; }
+                        // El anillo de foco usa el color del texto: el azul no se ve sobre el fondo invertido.
+                        if root.aviso-deshacer: Boton { texto: "Deshacer"; color-foco: Tema.oscuro ? #16202E : #FFFFFF; pulsado => { root.deshacer-ultimo(); } }
+                        Boton { texto: "Cerrar"; color-foco: Tema.oscuro ? #16202E : #FFFFFF; pulsado => { root.cerrar-aviso(); } }
+                    }
+                }
+            }
+        }
+    }
+    if root.dialogo: Dialogo {
+        recuperar: root.recuperar;
+        titulo: root.d-titulo; texto: root.d-texto; filas: root.d-filas; aceptar: root.d-aceptar;
+        cancelar: root.d-cancelar; peligro: root.d-peligro; sin-movimiento: root.sin-movimiento; ocupado: root.ocupado;
+        compacto: root.d-compacto;
+    }
+    if root.ocupado: Rectangle {
+        background: #0B111999;
+        TouchArea { scroll-event(e) => { accept } }
+        // Mientras trabaja, ninguna tecla (Tab incluido) llega a lo de atrás.
+        FocusScope {
+            init => { self.focus(); }
+            key-pressed(e) => { accept }
+        }
+        Rectangle {
+            width: 260px; height: 64px; border-radius: 12px; background: Tema.superficie;
+            Text { text: "Trabajando…"; font-size: Tema.cuerpo; color: Tema.tinta; }
+        }
+    }
+    if root.protegida: TouchArea { }
+}

@@ -1,0 +1,151 @@
+import { ListView } from "std-widgets.slint";
+import { Tema } from "tema.slint";
+import { Capas, Cinta } from "comun.slint";
+
+// paso: -1 sin cinta. aviso: texto breve que pide atención.
+export struct FilaLista { id: string, titulo: string, derecha: string, apoyo: string, aviso: string, paso: int, descripcion-paso: string }
+// tipo: 0 suceso, 1 encabezado de día.
+export struct FilaSuceso { id: string, tipo: int, titulo: string, apoyo: string, derecha: string, anulado: bool, se-deshace: bool, se-corrige: bool }
+
+export component Lista inherits FocusScope {
+    in property <[FilaLista]> filas;
+    in-out property <int> elegida: -1;
+    in property <bool> con-cinta: false;
+    in property <string> etiqueta;
+    callback elegir(int);
+    property <length> alto-fila: root.con-cinta ? 88px : 64px;
+    function mover(i: int) {
+        if (i >= 0 && i < root.filas.length) {
+            root.elegida = i;
+            root.elegir(i);
+            if (i * root.alto-fila < -vista.content-y) { vista.content-y = -i * root.alto-fila; }
+            if ((i + 1) * root.alto-fila > -vista.content-y + vista.visible-height) {
+                vista.content-y = vista.visible-height - (i + 1) * root.alto-fila;
+            }
+        }
+    }
+    enabled: Capas.actual == 0;
+    accessible-role: list;
+    accessible-label: root.etiqueta;
+    accessible-delegate-focus: root.elegida;
+    key-pressed(e) => {
+        if (e.text == Key.DownArrow) { root.mover(root.elegida + 1); return accept; }
+        if (e.text == Key.UpArrow) { root.mover(max(0, root.elegida - 1)); return accept; }
+        if (e.text == Key.Home) { root.mover(0); return accept; }
+        if (e.text == Key.End) { root.mover(root.filas.length - 1); return accept; }
+        reject
+    }
+    vista := ListView {
+        accessible-role: none;     // las filas son de esta lista, no de la interior
+        for f[i] in root.filas: Rectangle {
+            height: root.alto-fila;
+            background: i == root.elegida ? Tema.elegido : t.pressed ? Tema.presionado : t.has-hover ? Tema.encima : transparent;
+            accessible-role: list-item;
+            accessible-label: f.titulo + ", " + f.apoyo + ", " + f.derecha + (f.aviso != "" ? ", " + f.aviso : "");
+            accessible-item-selected: i == root.elegida;
+            accessible-item-index: i;
+            accessible-item-count: root.filas.length;
+            accessible-enabled: root.enabled;
+            accessible-action-default => { if (root.enabled) { root.mover(i); } }
+            t := TouchArea { clicked => { root.focus(); root.mover(i); } }
+            // Marca de selección: más gruesa con el foco del teclado.
+            Rectangle { x: 0; width: root.has-focus ? 4px : 2px; background: i == root.elegida ? Tema.azul : transparent; }
+            VerticalLayout {
+                padding-left: 16px; padding-right: 16px;
+                alignment: center;
+                spacing: 4px;
+                HorizontalLayout {
+                    spacing: 12px;
+                    Text { text: f.titulo; font-size: Tema.cuerpo; font-weight: 600; color: Tema.tinta; overflow: elide; horizontal-stretch: 1; min-width: 60px; }
+                    Text { text: f.derecha; font-size: Tema.cuerpo; color: Tema.tinta; horizontal-stretch: 0; }
+                }
+                HorizontalLayout {
+                    spacing: 12px;
+                    Text { text: f.apoyo; font-size: Tema.apoyo; color: Tema.suave; overflow: elide; horizontal-stretch: 1; min-width: 60px; }
+                    Text { text: f.aviso; font-size: Tema.apoyo; font-weight: 600; color: Tema.alerta; horizontal-stretch: 0; }
+                }
+                if root.con-cinta: VerticalLayout {
+                    padding-top: 4px;
+                    Cinta { compacta: true; paso: max(f.paso, 0); cancelado: f.paso < 0; descripcion: f.descripcion-paso; }
+                }
+            }
+            Rectangle { y: parent.height - 1px; height: 1px; background: Tema.linea; }
+        }
+    }
+    // Foco visible aunque no haya fila elegida o esté fuera de la vista.
+    Rectangle {
+        border-width: root.has-focus ? 2px : 0px;
+        border-color: Tema.azul;
+    }
+}
+
+component Enlace inherits FocusScope {
+    in property <string> texto;
+    in property <string> nombre;
+    callback pulsado();
+    enabled: Capas.actual == 0;
+    focus-on-click: false;
+    focus-gained(_) => { Capas.boton-con-foco = true; }
+    focus-lost(_) => { Capas.boton-con-foco = false; }
+    width: t.preferred-width + 12px;
+    height: 32px;
+    accessible-role: button;
+    accessible-label: root.nombre;
+    accessible-enabled: root.enabled;
+    accessible-action-default => { if (root.enabled) { root.pulsado(); } }
+    key-pressed(e) => { if (e.text == Key.Return || e.text == " ") { if (!e.repeat) { root.pulsado(); } return accept; } reject }
+    Rectangle {
+        border-radius: 6px;
+        border-width: root.has-focus ? 2px : 0px;
+        border-color: Tema.azul;
+        background: ta.pressed ? Tema.presionado : ta.has-hover ? Tema.encima : transparent;
+    }
+    t := Text { text: root.texto; font-size: Tema.apoyo; font-weight: 600; color: Tema.azul; vertical-alignment: center; horizontal-alignment: center; }
+    ta := TouchArea { enabled: root.enabled; mouse-cursor: pointer; clicked => { root.pulsado(); } }
+}
+
+component Suceso inherits Rectangle {
+    in property <FilaSuceso> s;
+    callback deshacer();
+    callback corregir();
+    height: s.tipo == 1 ? 44px : 56px;
+    if s.tipo == 1: Text {
+        x: 0; y: 16px; text: s.titulo; font-size: Tema.apoyo; font-weight: 600; color: Tema.tinta;
+        accessible-role: text; accessible-label: s.titulo;
+    }
+    if s.tipo == 0: HorizontalLayout {
+        spacing: 12px;
+        VerticalLayout {
+            alignment: center; spacing: 2px; horizontal-stretch: 1;
+            Text { text: s.titulo; font-size: Tema.cuerpo; color: s.anulado ? Tema.suave : Tema.tinta; overflow: elide; min-width: 80px; }
+            if s.apoyo != "": Text { text: s.apoyo; font-size: Tema.apoyo; color: Tema.suave; overflow: elide; min-width: 80px; }
+        }
+        Text { text: s.derecha; font-size: Tema.cuerpo; font-weight: 600; color: s.anulado ? Tema.suave : Tema.tinta; vertical-alignment: center; horizontal-stretch: 0; }
+        if s.se-corrige: VerticalLayout { alignment: center; Enlace { texto: "Corregir"; nombre: "Corregir " + s.titulo; pulsado => { root.corregir(); } } }
+        if s.se-deshace: VerticalLayout { alignment: center; Enlace { texto: "Deshacer"; nombre: "Deshacer " + s.titulo; pulsado => { root.deshacer(); } } }
+    }
+    Rectangle { y: parent.height - 1px; height: 1px; background: Tema.linea; }
+}
+
+// Lista larga con desplazamiento propio.
+export component ListaSucesos inherits Rectangle {
+    in property <[FilaSuceso]> filas;
+    callback deshacer(string);
+    callback corregir(string);
+    callback al-final();
+    lv := ListView {
+        for s in root.filas: Suceso { s: s; deshacer => { root.deshacer(s.id); } corregir => { root.corregir(s.id); } }
+        scrolled => {
+            if (-self.content-y + self.visible-height > self.content-height - 200px) { root.al-final(); }
+        }
+    }
+}
+
+// Lista corta dentro de una ficha que ya se desplaza.
+export component Sucesos inherits VerticalLayout {
+    in property <[FilaSuceso]> filas;
+    callback deshacer(string);
+    callback corregir(string);
+    alignment: start;
+    for s in root.filas: Suceso { s: s; deshacer => { root.deshacer(s.id); } corregir => { root.corregir(s.id); } }
+}

@@ -1,0 +1,449 @@
+import { ScrollView } from "std-widgets.slint";
+import { Tema } from "tema.slint";
+
+// Mientras hay un diálogo abierto (capa 1), lo de atrás (capa 0) no recibe foco ni clics.
+export global Capas {
+    in-out property <int> actual: 0;
+    // Un botón que se destruye no avisa que perdió el foco: por eso sigue en true y la ventana lo recupera.
+    in-out property <bool> boton-con-foco;
+    // Igual con una fila que se abre: la lista se rehace cuando llegan cambios.
+    in-out property <bool> fila-con-foco;
+}
+
+export enum TipoBoton { principal, secundario, discreto, peligro }
+
+export component Boton inherits FocusScope {
+    in property <string> texto;
+    in property <TipoBoton> tipo: secundario;
+    in property <bool> activo: true;
+    in property <int> capa: 0;
+    in property <color> color-foco: Tema.azul;
+    callback pulsado();
+    enabled: root.activo && root.capa == Capas.actual;
+    focus-on-click: false;
+    focus-gained(_) => { Capas.boton-con-foco = true; }
+    focus-lost(_) => { Capas.boton-con-foco = false; }
+    height: Tema.alto-control;
+    min-width: letra.min-width + 32px;
+    horizontal-stretch: 0;
+    vertical-stretch: 0;
+    accessible-role: button;
+    accessible-label: root.texto;
+    accessible-enabled: root.enabled;
+    accessible-action-default => { if (root.enabled) { root.pulsado(); } }
+    key-pressed(e) => {
+        if (e.text == Key.Return || e.text == " ") {
+            if (!e.repeat) { root.pulsado(); }
+            return accept;
+        }
+        reject
+    }
+    // Anillo de foco, separado del borde.
+    Rectangle {
+        x: -3px; y: -3px; width: parent.width + 6px; height: parent.height + 6px;
+        border-radius: Tema.radio + 3px;
+        border-width: root.has-focus ? 2px : 0px;
+        border-color: root.color-foco;
+    }
+    Rectangle {
+        border-radius: Tema.radio;
+        opacity: root.activo ? 1 : 0.5;
+        border-width: root.tipo == TipoBoton.secundario || root.tipo == TipoBoton.peligro ? 1px : 0px;
+        border-color: root.tipo == TipoBoton.peligro ? Tema.alerta : Tema.borde-campo;
+        background: root.tipo == TipoBoton.principal
+            ? (toque.pressed ? Tema.azul-presionado : toque.has-hover ? Tema.azul-encima : Tema.azul)
+            : (toque.pressed ? Tema.presionado : toque.has-hover ? Tema.encima
+                : root.tipo == TipoBoton.discreto ? transparent : Tema.superficie);
+        animate background { duration: Tema.breve; easing: cubic-bezier(0.23, 1, 0.32, 1); }
+        letra := Text {
+            text: root.texto;
+            font-size: Tema.cuerpo;
+            font-weight: 600;
+            color: root.tipo == TipoBoton.principal ? Tema.sobre-azul
+                : root.tipo == TipoBoton.peligro ? Tema.alerta
+                : root.tipo == TipoBoton.discreto ? Tema.azul : Tema.tinta;
+            horizontal-alignment: center;
+            vertical-alignment: center;
+        }
+    }
+    toque := TouchArea {
+        enabled: root.enabled;
+        mouse-cursor: pointer;
+        clicked => { root.pulsado(); }
+    }
+}
+
+export component Etiqueta inherits Text {
+    min-width: 0px;
+    overflow: elide;
+    font-size: Tema.apoyo;
+    font-weight: 600;
+    color: Tema.tinta;
+    horizontal-stretch: 0;
+    vertical-stretch: 0;
+}
+
+export component Apoyo inherits Text {
+    min-width: 0px;
+    font-size: Tema.apoyo;
+    color: Tema.suave;
+    wrap: word-wrap;
+    vertical-stretch: 0;
+}
+
+// Campo de texto con etiqueta. `ayuda` muestra lo interpretado; `error` lo reemplaza.
+export component Campo inherits VerticalLayout {
+    in property <string> etiqueta;
+    in-out property <string> texto <=> entrada.text;
+    in property <string> pista;
+    in property <string> ayuda;
+    in property <string> error;
+    in property <bool> varias-lineas: false;
+    in property <bool> secreto: false;
+    in property <bool> solo-lectura: false;
+    in property <bool> dinero: false;
+    callback entro();
+    callback salio();
+    property <bool> con-foco: entrada.has-focus;
+    changed con-foco => {
+        if (root.con-foco) {
+            root.entro();
+            // Al quitarle los puntos se pierde la selección.
+            if (root.dinero) { entrada.select-all(); }
+        } else { root.salio(); }
+    }
+    in property <int> capa: 0;
+    // Devuelve verdadero si la tecla ya se usó (flechas del buscador).
+    callback tecla(KeyEvent) -> bool;
+    callback cambiado(string);
+    callback aceptado(string);
+    public function enfocar() { entrada.focus(); entrada.select-all(); }
+    forward-focus: entrada;
+    spacing: 4px;
+    alignment: start;
+    if root.etiqueta != "": Etiqueta { text: root.etiqueta; }
+    marco := Rectangle {
+        height: root.varias-lineas ? 84px : Tema.alto-control;
+        border-radius: Tema.radio;
+        background: Tema.superficie;
+        border-width: entrada.has-focus ? 2px : 1px;
+        border-color: root.error != "" ? Tema.alerta : entrada.has-focus ? Tema.azul : Tema.borde-campo;
+        clip: true;
+        TouchArea { mouse-cursor: text; clicked => { entrada.focus(); } }
+        Text {
+            visible: entrada.text == "";
+            x: 12px; y: root.varias-lineas ? 8px : 0px;
+            width: parent.width - 24px;
+            height: root.varias-lineas ? 20px : parent.height;
+            text: root.pista;
+            font-size: Tema.cuerpo;
+            color: Tema.suave;
+            overflow: elide;
+            vertical-alignment: center;
+        }
+        // TextInput no se desplaza solo: en una línea se corre `x`; en párrafo, el ScrollView sigue al cursor.
+        caja := ScrollView {
+            x: 12px; y: root.varias-lineas ? 8px : 0px;
+            width: parent.width - 24px;
+            height: root.varias-lineas ? parent.height - 16px : parent.height;
+            horizontal-scrollbar-policy: always-off;
+            vertical-scrollbar-policy: root.varias-lineas ? as-needed : always-off;
+            content-width: self.visible-width;
+            content-height: root.varias-lineas ? max(self.visible-height, entrada.preferred-height) : self.visible-height;
+            entrada := TextInput {
+                property <length> corrido;
+                x: root.varias-lineas ? 0px : min(0px, max(caja.visible-width - self.width - self.text-cursor-width, self.corrido));
+                y: 0px;
+                // En párrafo se deja libre el ancho de la barra.
+                width: root.varias-lineas ? caja.visible-width - 14px
+                    : max(caja.visible-width - self.text-cursor-width, self.preferred-width);
+                height: root.varias-lineas ? max(caja.visible-height, self.preferred-height) : caja.visible-height;
+                cursor-position-changed(p) => {
+                    if (!root.varias-lineas) {
+                        if (p.x + self.x < 0px) {
+                            self.corrido = -p.x;
+                        } else if (p.x + self.x > caja.visible-width - self.text-cursor-width) {
+                            self.corrido = caja.visible-width - self.text-cursor-width - p.x;
+                        }
+                    }
+                }
+                font-size: Tema.cuerpo;
+                color: Tema.tinta;
+                selection-background-color: Tema.azul;
+                selection-foreground-color: Tema.sobre-azul;
+                vertical-alignment: root.varias-lineas ? top : center;
+                single-line: !root.varias-lineas;
+                wrap: root.varias-lineas ? word-wrap : no-wrap;
+                read-only: root.solo-lectura;
+                enabled: root.capa == Capas.actual;
+                key-pressed(e) => {
+                    // Enter mantenido no debe aceptar el diálogo que acaba de abrirse.
+                    if (e.repeat && e.text == Key.Return && !root.varias-lineas) { return accept; }
+                    root.tecla(e) ? accept : reject
+                }
+                input-type: root.secreto ? password : text;
+                accessible-role: text-input;
+                accessible-label: root.etiqueta != "" ? root.etiqueta : root.pista;
+                accessible-description: root.error != "" ? root.error : root.ayuda;
+                accessible-value: root.secreto ? "" : self.text;
+                edited => { root.cambiado(self.text); }
+                accepted => { root.aceptado(self.text); }
+            }
+        }
+    }
+    if root.error != "" || root.ayuda != "": Text {
+        text: root.error != "" ? root.error : root.ayuda;
+        font-size: Tema.apoyo;
+        color: root.error != "" ? Tema.alerta : Tema.suave;
+        wrap: word-wrap;
+        min-width: 0px;
+    }
+}
+
+// Avance del pedido como cinta métrica. paso: 0 presupuesto, 1 confirmado, 2 en confección, 3 listo, 4 entregado.
+export component Cinta inherits Rectangle {
+    in property <int> paso;
+    in property <bool> compacta: false;
+    in property <bool> cancelado: false;
+    in property <string> descripcion;
+    height: root.compacta ? 10px : 44px;
+    vertical-stretch: 0;
+    accessible-role: image;
+    accessible-label: root.descripcion;
+    franja := Rectangle {
+        x: 0; y: 0;
+        height: root.compacta ? 10px : 20px;
+        background: Tema.linea;
+        border-radius: 2px;
+        clip: true;
+        Rectangle {
+            x: 0;
+            width: root.cancelado ? 0px : parent.width * min(root.paso, 4) / 4;
+            background: Tema.cinta;
+            animate width { duration: Tema.sin-movimiento ? 0ms : 250ms; easing: cubic-bezier(0.23, 1, 0.32, 1); }
+        }
+        // En claro el amarillo casi no contrasta con la franja: una línea marca hasta dónde va.
+        if !Tema.oscuro && !root.cancelado && root.paso > 0: Rectangle {
+            x: franja.width * min(root.paso, 4) / 4 - 2px;
+            width: 2px;
+            background: Tema.sobre-cinta;
+        }
+        for i in 17: Rectangle {
+            x: i * (franja.width - 1px) / 16;
+            y: 0;
+            width: 1px;
+            height: mod(i, 4) == 0 ? franja.height : franja.height * 0.4;
+            background: !root.cancelado && i <= root.paso * 4 ? Tema.sobre-cinta : Tema.suave;
+            opacity: mod(i, 4) == 0 ? 1 : 0.6;
+        }
+    }
+    if !root.compacta: Rectangle {
+        y: 24px;
+        height: 20px;
+        for nombre[i] in ["Confirmado", "En confección", "Listo", "Entregado"]: Text {
+            x: i * root.width / 4;
+            width: root.width / 4;
+            horizontal-alignment: right;
+            text: nombre;
+            font-size: Tema.apoyo;
+            font-weight: root.paso == i + 1 && !root.cancelado ? 600 : 400;
+            color: root.paso == i + 1 && !root.cancelado ? Tema.tinta : Tema.suave;
+            overflow: elide;
+        }
+    }
+}
+
+// Marca con símbolo y texto: el color nunca es la única señal.
+// estado: 0 pendiente, 1 hecho, 2 no corresponde.
+export component Marca inherits HorizontalLayout {
+    in property <string> texto;
+    in property <int> estado;
+    spacing: 8px;
+    horizontal-stretch: 0;
+    accessible-role: text;
+    accessible-label: root.texto;
+    VerticalLayout {
+        alignment: center;
+        Rectangle {
+            width: 18px; height: 18px;
+            border-radius: 4px;
+            border-width: root.estado == 1 ? 0px : 1.5px;
+            border-color: root.estado == 0 ? Tema.tinta : Tema.linea;
+            background: root.estado == 1 ? Tema.bien : transparent;
+            if root.estado == 1: Path {
+                width: 10px; height: 8px;
+                viewbox-width: 10; viewbox-height: 8;
+                stroke: Tema.oscuro ? #10161F : #FFFFFF;
+                stroke-width: 2px;
+                commands: "M 1 4 L 4 7 L 9 1";
+            }
+            if root.estado == 2: Rectangle { width: 8px; height: 1.5px; background: Tema.suave; }
+        }
+    }
+    Text {
+        text: root.texto;
+        font-size: Tema.apoyo;
+        color: root.estado == 2 ? Tema.suave : Tema.tinta;
+        vertical-alignment: center;
+    }
+}
+
+component Segmento inherits Rectangle {
+    in property <bool> a-la-izquierda;
+    in property <string> texto;
+    in property <bool> elegido;
+    in property <bool> activo;
+    callback pulsado();
+    border-radius: 5px;
+    background: root.elegido ? Tema.azul : t.pressed ? Tema.presionado : t.has-hover ? Tema.encima : transparent;
+    accessible-role: tab;
+    accessible-label: root.texto;
+    accessible-item-selected: root.elegido;
+    accessible-enabled: root.activo;
+    accessible-action-default => { if (root.activo) { root.pulsado(); } }
+    HorizontalLayout {
+        padding-left: 14px; padding-right: 14px;
+        Text {
+            text: root.texto;
+            font-size: Tema.cuerpo;
+            font-weight: 600;
+            color: root.elegido ? Tema.sobre-azul : Tema.tinta;
+            horizontal-alignment: root.a-la-izquierda ? left : center;
+            vertical-alignment: center;
+            overflow: elide;
+        }
+    }
+    t := TouchArea { mouse-cursor: pointer; clicked => { root.pulsado(); } }
+}
+
+// Base de las opciones excluyentes. Las flechas cambian la elegida.
+component Opciones inherits FocusScope {
+    in property <int> salto: 1;             // cuánto avanzan las flechas arriba y abajo
+    in property <[string]> opciones;
+    in property <string> etiqueta;
+    in-out property <int> elegido;
+    in property <int> capa: 0;
+    enabled: root.capa == Capas.actual;
+    callback cambiado(int);
+    public function poner(i: int) {
+        if (i >= 0 && i < root.opciones.length && i != root.elegido) { root.elegido = i; root.cambiado(i); }
+    }
+    horizontal-stretch: 0;
+    vertical-stretch: 0;
+    focus-on-click: false;
+    accessible-role: tab-list;
+    accessible-label: root.etiqueta;
+    accessible-delegate-focus: root.elegido;
+    key-pressed(e) => {
+        if (e.text == Key.LeftArrow) { root.poner(root.elegido - 1); return accept; }
+        if (e.text == Key.RightArrow) { root.poner(root.elegido + 1); return accept; }
+        if (e.text == Key.UpArrow) { root.poner(root.elegido - root.salto); return accept; }
+        if (e.text == Key.DownArrow) { root.poner(root.elegido + root.salto); return accept; }
+        reject
+    }
+    Rectangle {
+        border-radius: Tema.radio;
+        border-width: root.has-focus ? 2px : 1px;
+        border-color: root.has-focus ? Tema.azul : Tema.borde-campo;
+        background: Tema.superficie;
+    }
+    @children
+}
+
+// Pocas opciones cortas, en una fila.
+export component Segmentos inherits Opciones {
+    height: Tema.alto-control;
+    HorizontalLayout {
+        padding: 4px;
+        for o[i] in root.opciones: Segmento { texto: o; elegido: i == root.elegido; activo: root.enabled; pulsado => { root.poner(i); } }
+    }
+}
+
+// Muchas opciones o nombres largos: en columnas, para que ninguna quede fuera.
+export component Cuadricula inherits Opciones {
+    salto: root.columnas;
+    in property <int> columnas: 3;
+    callback mostrar(length, length);
+    property <int> vista: root.elegido;
+    changed vista => { root.mostrar(root.absolute-position.y + 4px + floor(root.elegido / root.columnas) * 32px, 32px); }
+    height: ceil(root.opciones.length / root.columnas) * 32px + 8px;
+    Rectangle {
+        x: 4px; y: 4px; width: parent.width - 8px; height: parent.height - 8px;
+        for o[i] in root.opciones: Segmento {
+            x: mod(i, root.columnas) * parent.width / root.columnas;
+            y: floor(i / root.columnas) * 32px;
+            width: parent.width / root.columnas;
+            height: 32px;
+            a-la-izquierda: root.columnas == 1;
+            texto: o; elegido: i == root.elegido; activo: root.enabled; pulsado => { root.poner(i); }
+        }
+    }
+}
+
+export component Casilla inherits FocusScope {
+    in property <string> texto;
+    in-out property <bool> marcada;
+    in property <int> capa: 0;
+    enabled: root.capa == Capas.actual;
+    callback cambiada(bool);
+    function alternar() { root.marcada = !root.marcada; root.cambiada(root.marcada); }
+    height: 32px;
+    min-width: fila.min-width;
+    vertical-stretch: 0;
+    focus-on-click: false;
+    accessible-role: checkbox;
+    accessible-label: root.texto;
+    accessible-checkable: true;
+    accessible-checked: root.marcada;
+    accessible-enabled: root.enabled;
+    accessible-action-default => { if (root.enabled) { root.alternar(); } }
+    key-pressed(e) => {
+        if (e.text == " ") { root.alternar(); return accept; }
+        reject
+    }
+    fila := HorizontalLayout {
+        spacing: 8px;
+        VerticalLayout {
+            alignment: center;
+            Rectangle {
+                width: 20px; height: 20px;
+                border-radius: 4px;
+                border-width: root.marcada ? 0px : 1px;
+                border-color: Tema.borde-campo;
+                background: root.marcada ? Tema.azul : Tema.superficie;
+                // Anillo por fuera: se ve igual con la casilla marcada o sin marcar.
+                Rectangle {
+                    x: -3px; y: -3px; width: 26px; height: 26px;
+                    border-radius: 7px;
+                    border-width: root.has-focus ? 2px : 0px;
+                    border-color: Tema.azul;
+                }
+                if root.marcada: Path {
+                    width: 11px; height: 9px;
+                    viewbox-width: 10; viewbox-height: 8;
+                    stroke: Tema.sobre-azul; stroke-width: 2px;
+                    commands: "M 1 4 L 4 7 L 9 1";
+                }
+            }
+        }
+        Text { text: root.texto; font-size: Tema.cuerpo; color: Tema.tinta; vertical-alignment: center; overflow: elide; }
+    }
+    TouchArea { mouse-cursor: pointer; clicked => { root.alternar(); } }
+}
+
+export component EstadoVacio inherits VerticalLayout {
+    in property <string> titulo;
+    in property <string> texto;
+    in property <string> accion;
+    callback pulsado();
+    alignment: center;
+    spacing: 8px;
+    padding: 32px;
+    Text { text: root.titulo; font-size: 18px; font-weight: 600; color: Tema.tinta; horizontal-alignment: center; wrap: word-wrap; }
+    Text { text: root.texto; font-size: Tema.cuerpo; color: Tema.suave; horizontal-alignment: center; wrap: word-wrap; }
+    if root.accion != "": HorizontalLayout {
+        alignment: center;
+        padding-top: 8px;
+        Boton { texto: root.accion; tipo: TipoBoton.principal; pulsado => { root.pulsado(); } }
+    }
+}

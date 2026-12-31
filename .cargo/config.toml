@@ -1,0 +1,4 @@
+# El programa lleva dentro la biblioteca de C: abre aunque el computador no tenga instalado
+# el paquete de Visual C++.
+[target.x86_64-pc-windows-msvc]
+rustflags = ["-C", "target-feature=+crt-static"]

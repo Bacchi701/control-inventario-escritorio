@@ -1,0 +1,8 @@
+{
+  "ganancia": [
+    {"nombre":"todos los componentes, con ajuste negativo","entrada":{"pedidos_entregados":120000,"retenido_cancelados":10000,"ventas":45000,"costo_pedidos":38000,"costo_ventas":17000,"gastos":12500,"mermas":3500,"ajustes":-2000},"esperado":102000},
+    {"nombre":"periodo vacío","entrada":{"pedidos_entregados":0,"retenido_cancelados":0,"ventas":0,"costo_pedidos":0,"costo_ventas":0,"gastos":0,"mermas":0,"ajustes":0},"esperado":0},
+    {"nombre":"pérdida: solo un cancelado con tela cortada","entrada":{"pedidos_entregados":0,"retenido_cancelados":0,"ventas":0,"costo_pedidos":8000,"costo_ventas":0,"gastos":0,"mermas":0,"ajustes":0},"esperado":-8000},
+    {"nombre":"ajuste positivo suma","entrada":{"pedidos_entregados":0,"retenido_cancelados":0,"ventas":0,"costo_pedidos":0,"costo_ventas":0,"gastos":0,"mermas":0,"ajustes":1500},"esperado":1500}
+  ]
+}

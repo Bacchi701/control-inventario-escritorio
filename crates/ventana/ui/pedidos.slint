@@ -1,0 +1,214 @@
+import { ScrollView } from "std-widgets.slint";
+import { Tema } from "tema.slint";
+import { Boton, TipoBoton, Cinta, Marca, Segmentos, Campo, EstadoVacio, Apoyo } from "comun.slint";
+import { Lista, FilaLista, Sucesos, FilaSuceso } from "lista.slint";
+import { CuerpoFormulario, FilaForm, Formularios } from "formulario.slint";
+
+export struct LineaDetalle { titulo: string, apoyo: string, derecha: string, aviso: string }
+export struct DetallePedido {
+    id: string, clienta: string, resumen: string, estado: string, paso: int, cancelado: bool, descripcion-paso: string,
+    saldo: string, saldo-etiqueta: string, total: string, pagado: string, anticipo: string,
+    marca-anticipo: int, marca-pago: int, marca-lista: int, texto-anticipo: string,
+    notas: string, accion-principal: string, segunda-accion: string,
+    puede-pagar: bool, puede-volver: bool, puede-cancelar: bool, puede-devolver: bool, puede-consumir: bool, puede-recuperar: bool,
+}
+
+export global Pedidos {
+    in property <[FilaLista]> lista;
+    in-out property <int> elegido: -1;
+    in-out property <int> filtro: 0;
+    in-out property <string> buscar;
+    in property <bool> hay-detalle;
+    in property <DetallePedido> detalle;
+    in property <[LineaDetalle]> items;
+    in property <[LineaDetalle]> materiales;
+    in property <[string]> revisar;
+    in property <[FilaSuceso]> movimientos;
+    in property <bool> editando;
+    in property <string> titulo-form;
+    in property <[FilaForm]> form;
+    in property <[LineaDetalle]> cuenta;     // desglose del precio, al lado del formulario
+    in property <string> aviso-form;
+    callback elegir(int);
+    callback filtrar();
+    callback accion(string);                 // nuevo, principal, segunda, pagar, volver, cancelar, devolver, editar, consumir, recuperar, resolver
+    callback deshacer(string);
+    callback corregir(string);
+}
+
+component Linea inherits VerticalLayout {
+    in property <LineaDetalle> l;
+    HorizontalLayout {
+        padding-top: 8px; padding-bottom: 8px; spacing: 16px;
+        VerticalLayout {
+            spacing: 2px; horizontal-stretch: 1;
+            Text { text: l.titulo; font-size: Tema.cuerpo; color: Tema.tinta; wrap: word-wrap; min-width: 80px; }
+            if l.apoyo != "": Apoyo { text: l.apoyo; }
+            if l.aviso != "": Text { text: l.aviso; font-size: Tema.apoyo; font-weight: 600; color: Tema.alerta; wrap: word-wrap; }
+        }
+        Text { text: l.derecha; font-size: Tema.cuerpo; color: Tema.tinta; horizontal-stretch: 0; }
+    }
+    Rectangle { height: 1px; background: Tema.linea; }
+}
+
+component TituloSeccion inherits VerticalLayout {
+    in property <string> texto;
+    padding-top: 16px; padding-bottom: 2px;
+    Text { text: root.texto; font-size: 18px; font-weight: 600; color: Tema.tinta; }
+}
+
+component Detalle inherits ScrollView {
+    property <DetallePedido> d: Pedidos.detalle;
+    content-width: self.visible-width;
+    content-height: caja.preferred-height;
+    caja := VerticalLayout {
+        x: 0; y: 0;
+        width: min(root.visible-width, 760px);
+        padding: 28px; padding-top: 24px;
+        spacing: 16px;
+        alignment: start;
+        HorizontalLayout {
+            spacing: 20px;
+            VerticalLayout {
+                spacing: 4px; horizontal-stretch: 1;
+                Text { text: d.clienta; font-size: Tema.titulo; font-weight: 600; color: Tema.tinta; wrap: word-wrap; }
+                Text { text: d.resumen; font-size: Tema.cuerpo; color: Tema.suave; wrap: word-wrap; }
+            }
+            VerticalLayout {
+                horizontal-stretch: 0; alignment: start;
+                Text { text: d.saldo; font-size: Tema.importe; font-weight: 600; color: Tema.tinta; horizontal-alignment: right; }
+                Text { text: d.saldo-etiqueta; font-size: Tema.apoyo; color: Tema.suave; horizontal-alignment: right; }
+            }
+        }
+        Cinta { paso: d.paso; cancelado: d.cancelado; descripcion: d.descripcion-paso; }
+        if d.cancelado: Text { text: d.estado; font-size: Tema.cuerpo; font-weight: 600; color: Tema.alerta; }
+        // Cancelado ya no se cobra ni se cose: las marcas confundirían.
+        if !d.cancelado: FlexboxLayout {
+            spacing-horizontal: 22px; spacing-vertical: 8px;
+            Marca { texto: d.texto-anticipo; estado: d.marca-anticipo; }
+            Marca { texto: d.marca-pago == 1 ? "Pagó completo" : "Falta el pago completo"; estado: d.marca-pago; }
+            Marca { texto: d.marca-lista == 1 ? "Prenda lista" : "Prenda sin terminar"; estado: d.marca-lista; }
+        }
+        for r in Pedidos.revisar: Rectangle {
+            border-radius: Tema.radio;
+            border-width: 1px; border-color: Tema.alerta;
+            VerticalLayout {
+                padding: 16px; spacing: 4px;
+                Text { text: "Revisar"; font-size: Tema.cuerpo; font-weight: 600; color: Tema.alerta; }
+                Text { text: r; font-size: Tema.cuerpo; color: Tema.tinta; wrap: word-wrap; }
+            }
+        }
+        FlexboxLayout {
+            spacing: 12px; padding-top: 4px;
+            if d.accion-principal != "": Boton { texto: d.accion-principal; tipo: TipoBoton.principal; pulsado => { Pedidos.accion("principal"); } }
+            if d.segunda-accion != "": Boton { texto: d.segunda-accion; pulsado => { Pedidos.accion("segunda"); } }
+            if d.puede-pagar: Boton { texto: "Registrar pago"; pulsado => { Pedidos.accion("pagar"); } }
+            Boton { texto: "Editar"; pulsado => { Pedidos.accion("editar"); } }
+        }
+        TituloSeccion { texto: "Prendas"; }
+        VerticalLayout { for l in Pedidos.items: Linea { l: l; } }
+        if Pedidos.materiales.length > 0: TituloSeccion { texto: "Materiales"; }
+        if Pedidos.materiales.length > 0: VerticalLayout { for l in Pedidos.materiales: Linea { l: l; } }
+        if d.puede-consumir || d.puede-recuperar: FlexboxLayout {
+            spacing: 12px;
+            if d.puede-consumir: Boton { texto: "Usé más material"; pulsado => { Pedidos.accion("consumir"); } }
+            if d.puede-recuperar: Boton { texto: "Recuperé material"; pulsado => { Pedidos.accion("recuperar"); } }
+        }
+        TituloSeccion { texto: "Pagos y movimientos"; }
+        HorizontalLayout {
+            spacing: 28px; alignment: start;
+            for p in [{ t: "Precio", v: d.total }, { t: "Anticipo pedido", v: d.anticipo }, { t: "Pagado", v: d.pagado }]: VerticalLayout {
+                Apoyo { text: p.t; wrap: no-wrap; }
+                Text { text: p.v; font-size: 18px; font-weight: 600; color: Tema.tinta; }
+            }
+        }
+        Sucesos { filas: Pedidos.movimientos; deshacer(id) => { Pedidos.deshacer(id); } corregir(id) => { Pedidos.corregir(id); } }
+        if d.notas != "": TituloSeccion { texto: "Notas"; }
+        if d.notas != "": Text { text: d.notas; font-size: Tema.cuerpo; color: Tema.tinta; wrap: word-wrap; }
+        FlexboxLayout {
+            spacing: 12px; padding-top: 20px;
+            if d.puede-volver: Boton { texto: "Volver un paso atrás"; pulsado => { Pedidos.accion("volver"); } }
+            if d.puede-devolver: Boton { texto: "Devolver dinero"; pulsado => { Pedidos.accion("devolver"); } }
+            if d.puede-cancelar: Boton { texto: "Cancelar pedido"; tipo: TipoBoton.peligro; pulsado => { Pedidos.accion("cancelar"); } }
+        }
+    }
+}
+
+component Editor inherits Rectangle {
+    background: Tema.superficie;
+    HorizontalLayout {
+        ScrollView {
+            horizontal-stretch: 1;
+            content-width: self.visible-width;
+            content-height: c.preferred-height;
+            c := VerticalLayout {
+                x: 0; y: 0;
+                width: min(parent.visible-width, 780px);
+                padding: 28px; padding-top: 24px; spacing: 20px;
+                alignment: start;
+                Text { text: Pedidos.titulo-form; font-size: Tema.titulo; font-weight: 600; color: Tema.tinta; }
+                CuerpoFormulario { filas: Pedidos.form; capa: 0; }
+            }
+        }
+        Rectangle { width: 1px; background: Tema.linea; }
+        Rectangle {
+            width: 290px;
+            background: Tema.fondo;
+            VerticalLayout {
+                padding: 24px; padding-top: 24px; spacing: 12px;
+                Text { text: "La cuenta"; font-size: 18px; font-weight: 600; color: Tema.tinta; vertical-stretch: 0; }
+                ScrollView {
+                    vertical-stretch: 1;
+                    content-width: self.visible-width;
+                    content-height: lin.preferred-height;
+                    lin := VerticalLayout { width: parent.visible-width; alignment: start; for l in Pedidos.cuenta: Linea { l: l; } }
+                }
+                if Pedidos.aviso-form != "": Text { text: Pedidos.aviso-form; font-size: Tema.apoyo; font-weight: 600; color: Tema.alerta; wrap: word-wrap; vertical-stretch: 0; }
+                Boton { texto: "Guardar pedido"; tipo: TipoBoton.principal; pulsado => { Formularios.aceptar(); } }
+                Boton { texto: "Salir sin guardar"; pulsado => { Formularios.cerrar(); } }
+            }
+        }
+    }
+}
+
+export component VistaPedidos inherits Rectangle {
+    public function enfocar-busqueda() { b.enfocar(); }
+    public function enfocar-lista() { l.focus(); }
+    if !Pedidos.editando: Rectangle { }
+    HorizontalLayout {
+        visible: !Pedidos.editando;
+        VerticalLayout {
+            width: Tema.ancho-lista;
+            VerticalLayout {
+                padding: 16px; padding-top: 24px; spacing: 16px;
+                vertical-stretch: 0;
+                HorizontalLayout {
+                    Text { text: "Pedidos"; font-size: Tema.titulo; font-weight: 600; color: Tema.tinta; horizontal-stretch: 1; vertical-alignment: center; }
+                    Boton { texto: "Nuevo pedido"; tipo: TipoBoton.principal; pulsado => { Pedidos.accion("nuevo"); } }
+                }
+                b := Campo { pista: "Buscar por clienta o prenda"; texto <=> Pedidos.buscar; cambiado => { Pedidos.filtrar(); } }
+                HorizontalLayout {
+                    alignment: start;
+                    Segmentos { etiqueta: "Qué pedidos ver"; opciones: ["Abiertos", "Cerrados"]; elegido <=> Pedidos.filtro; cambiado => { Pedidos.filtrar(); } }
+                }
+            }
+            Rectangle { height: 1px; background: Tema.linea; }
+            Rectangle {
+                vertical-stretch: 1;
+                l := Lista { etiqueta: "Pedidos"; filas: Pedidos.lista; con-cinta: true; elegida <=> Pedidos.elegido; elegir(i) => { Pedidos.elegir(i); } }
+                if Pedidos.lista.length == 0: EstadoVacio {
+                    titulo: Pedidos.buscar != "" ? "Nada coincide" : Pedidos.filtro == 0 ? "No hay pedidos abiertos" : "Aún no cierras pedidos";
+                    texto: Pedidos.buscar != "" ? "Prueba con otra parte del nombre." : Pedidos.filtro == 0 ? "Los pedidos nuevos aparecen aquí, ordenados por fecha de entrega." : "Aquí quedan los entregados y los cancelados.";
+                }
+            }
+        }
+        Rectangle { width: 1px; background: Tema.linea; }
+        Rectangle {
+            horizontal-stretch: 1;
+            background: Tema.superficie;
+            if Pedidos.hay-detalle: Detalle { }
+            if !Pedidos.hay-detalle: EstadoVacio { titulo: "Elige un pedido"; texto: "Verás sus materiales, sus pagos y lo que sigue."; }
+        }
+    }
+    if Pedidos.editando: Editor { }
+}

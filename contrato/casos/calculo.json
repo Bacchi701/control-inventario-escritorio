@@ -1,0 +1,139 @@
+{
+  "redondeo": [
+    {"nombre":"5/2 sube a 3","entrada":{"modo":"mitades","numerador":"5","divisor":"2"},"esperado":3},
+    {"nombre":"-5/2 se aleja de cero","entrada":{"modo":"mitades","numerador":"-5","divisor":"2"},"esperado":-3},
+    {"nombre":"7/3 baja a 2","entrada":{"modo":"mitades","numerador":"7","divisor":"3"},"esperado":2},
+    {"nombre":"divisor negativo","entrada":{"modo":"mitades","numerador":"5","divisor":"-2"},"esperado":-3},
+    {"nombre":"división exacta","entrada":{"modo":"mitades","numerador":"10","divisor":"2"},"esperado":5},
+    {"nombre":"producto intermedio mayor que 64 bits","entrada":{"modo":"mitades","numerador":"81000000000009000000","divisor":"9000000"},"esperado":9000000000001},
+    {"nombre":"mitad exacta con importe de 9 billones","entrada":{"modo":"mitades","numerador":"18000000000001","divisor":"2"},"esperado":9000000000001},
+    {"nombre":"hacia arriba 7/3","entrada":{"modo":"hacia_arriba","numerador":"7","divisor":"3"},"esperado":3},
+    {"nombre":"hacia arriba exacto","entrada":{"modo":"hacia_arriba","numerador":"6","divisor":"3"},"esperado":2},
+    {"nombre":"hacia arriba apenas sobre el entero","entrada":{"modo":"hacia_arriba","numerador":"1250001","divisor":"100"},"esperado":12501},
+    {"nombre":"hacia arriba con negativo va hacia cero","entrada":{"modo":"hacia_arriba","numerador":"-7","divisor":"3"},"esperado":-2}
+  ],
+  "costo_actual": [
+    {"nombre":"promedio de las entradas más recientes, la última en parte","entrada":{"entradas":[{"id":"01900000-0000-7000-8000-000000000001","fecha":"2026-01-10","cantidad":10000,"costo":10000},{"id":"01900000-0000-7000-8000-000000000002","fecha":"2026-02-10","cantidad":10000,"costo":20000}],"existencia":15000,"cantidad":1000},"esperado":1667},
+    {"nombre":"pedir toda la existencia devuelve el valor completo","entrada":{"entradas":[{"id":"01900000-0000-7000-8000-000000000001","fecha":"2026-01-10","cantidad":10000,"costo":10000},{"id":"01900000-0000-7000-8000-000000000002","fecha":"2026-02-10","cantidad":10000,"costo":20000}],"existencia":15000,"cantidad":15000},"esperado":25000},
+    {"nombre":"el orden de la lista no importa","entrada":{"entradas":[{"id":"01900000-0000-7000-8000-000000000002","fecha":"2026-02-10","cantidad":10000,"costo":20000},{"id":"01900000-0000-7000-8000-000000000001","fecha":"2026-01-10","cantidad":10000,"costo":10000}],"existencia":15000,"cantidad":1000},"esperado":1667},
+    {"nombre":"existencia cero usa la última compra","entrada":{"entradas":[{"id":"01900000-0000-7000-8000-000000000001","fecha":"2026-01-10","cantidad":3000,"costo":10000}],"existencia":0,"cantidad":1000},"esperado":3333},
+    {"nombre":"existencia negativa usa la compra más nueva","entrada":{"entradas":[{"id":"01900000-0000-7000-8000-000000000001","fecha":"2026-01-10","cantidad":10000,"costo":10000},{"id":"01900000-0000-7000-8000-000000000002","fecha":"2026-02-10","cantidad":10000,"costo":20000}],"existencia":-500,"cantidad":1000},"esperado":2000},
+    {"nombre":"sin entradas es cero","entrada":{"entradas":[],"existencia":5000,"cantidad":1000},"esperado":0},
+    {"nombre":"sin entradas y sin existencia es cero","entrada":{"entradas":[],"existencia":0,"cantidad":1000},"esperado":0},
+    {"nombre":"mismo día, gana el id mayor","entrada":{"entradas":[{"id":"01900000-0000-7000-8000-000000000001","fecha":"2026-03-01","cantidad":1000,"costo":1000},{"id":"01900000-0000-7000-8000-000000000002","fecha":"2026-03-01","cantidad":1000,"costo":3000}],"existencia":1000,"cantidad":1000},"esperado":3000},
+    {"nombre":"mismo día, el id menor completa lo que falta","entrada":{"entradas":[{"id":"01900000-0000-7000-8000-000000000001","fecha":"2026-03-01","cantidad":1000,"costo":1000},{"id":"01900000-0000-7000-8000-000000000002","fecha":"2026-03-01","cantidad":1000,"costo":3000}],"existencia":1500,"cantidad":1500},"esperado":3500},
+    {"nombre":"la fecha manda sobre el id","entrada":{"entradas":[{"id":"01900000-0000-7000-8000-000000000009","fecha":"2026-01-01","cantidad":1000,"costo":500},{"id":"01900000-0000-7000-8000-000000000001","fecha":"2026-06-01","cantidad":1000,"costo":900}],"existencia":1000,"cantidad":1000},"esperado":900},
+    {"nombre":"existencia mayor que las entradas: promedio de lo cubierto","entrada":{"entradas":[{"id":"01900000-0000-7000-8000-000000000001","fecha":"2026-01-10","cantidad":1000,"costo":1000}],"existencia":5000,"cantidad":2000},"esperado":2000},
+    {"nombre":"la parte de la entrada más vieja se redondea antes de sumar","entrada":{"entradas":[{"id":"01900000-0000-7000-8000-000000000001","fecha":"2026-01-10","cantidad":3000,"costo":100},{"id":"01900000-0000-7000-8000-000000000002","fecha":"2026-02-10","cantidad":3000,"costo":100}],"existencia":4000,"cantidad":4000},"esperado":133},
+    {"nombre":"importes cercanos a 9 billones sin desborde","entrada":{"entradas":[{"id":"01900000-0000-7000-8000-000000000001","fecha":"2026-01-10","cantidad":9000000,"costo":9000000000001}],"existencia":9000000,"cantidad":3000000},"esperado":3000000000000},
+    {"nombre":"importe enorme con existencia cero","entrada":{"entradas":[{"id":"01900000-0000-7000-8000-000000000001","fecha":"2026-01-10","cantidad":3000000,"costo":9000000000001}],"existencia":0,"cantidad":2000000},"esperado":6000000000001},
+    {"nombre":"una entrada con cantidad cero no cuenta","entrada":{"entradas":[{"id":"01900000-0000-7000-8000-000000000001","fecha":"2026-01-10","cantidad":1000,"costo":500},{"id":"01900000-0000-7000-8000-000000000002","fecha":"2026-02-10","cantidad":0,"costo":999}],"existencia":0,"cantidad":1000},"esperado":500},
+    {"nombre":"una entrada con cantidad negativa no cuenta","entrada":{"entradas":[{"id":"01900000-0000-7000-8000-000000000001","fecha":"2026-01-10","cantidad":1000,"costo":500},{"id":"01900000-0000-7000-8000-000000000002","fecha":"2026-02-10","cantidad":-1000,"costo":999}],"existencia":1000,"cantidad":1000},"esperado":500},
+    {"nombre":"mismo día, un reemplazo (UUID v5) queda como la más nueva","entrada":{"entradas":[{"id":"01900000-0000-7000-8000-000000000002","fecha":"2026-03-01","cantidad":1000,"costo":3000},{"id":"39e5ac5c-0000-5000-8000-000000000001","fecha":"2026-03-01","cantidad":1000,"costo":1100}],"existencia":1000,"cantidad":1000},"esperado":1100}
+  ],
+  "precio_total": [
+    {"nombre":"sin líneas","entrada":{"lineas":[]},"esperado":0},
+    {"nombre":"cantidad por precio unitario, con prenda hecha","entrada":{"lineas":[{"cantidad":3,"precio_unitario":7000,"es_prenda_hecha":false},{"cantidad":1,"precio_unitario":30000,"es_prenda_hecha":true}]},"esperado":51000}
+  ],
+  "anticipo_sugerido": [
+    {"nombre":"mitad de un precio impar sube","entrada":{"lineas":[{"cantidad":1,"precio_unitario":25001,"es_prenda_hecha":false}],"porcentaje":50},"esperado":12501},
+    {"nombre":"prenda hecha no lleva anticipo","entrada":{"lineas":[{"cantidad":1,"precio_unitario":30000,"es_prenda_hecha":true}],"porcentaje":50},"esperado":0},
+    {"nombre":"solo cuenta lo que hay que confeccionar","entrada":{"lineas":[{"cantidad":1,"precio_unitario":20000,"es_prenda_hecha":false},{"cantidad":1,"precio_unitario":30000,"es_prenda_hecha":true}],"porcentaje":50},"esperado":10000},
+    {"nombre":"se redondea una sola vez, sobre la suma","entrada":{"lineas":[{"cantidad":1,"precio_unitario":1,"es_prenda_hecha":false},{"cantidad":1,"precio_unitario":1,"es_prenda_hecha":false}],"porcentaje":50},"esperado":1},
+    {"nombre":"porcentaje cero","entrada":{"lineas":[{"cantidad":1,"precio_unitario":20000,"es_prenda_hecha":false}],"porcentaje":0},"esperado":0},
+    {"nombre":"una fracción menor que un medio también sube","entrada":{"lineas":[{"cantidad":1,"precio_unitario":10001,"es_prenda_hecha":false}],"porcentaje":30},"esperado":3001}
+  ],
+  "precio_sugerido": [
+    {"nombre":"materiales más trabajo más margen","entrada":{"costo_materiales":8000,"minutos":90,"valor_hora":4000,"margen":30},"esperado":18200},
+    {"nombre":"arreglo sin materiales","entrada":{"costo_materiales":0,"minutos":20,"valor_hora":3000,"margen":0},"esperado":1000},
+    {"nombre":"mitad exacta sube","entrada":{"costo_materiales":1,"minutos":0,"valor_hora":0,"margen":50},"esperado":2},
+    {"nombre":"un solo redondeo al final","entrada":{"costo_materiales":0,"minutos":1,"valor_hora":1000,"margen":30},"esperado":22},
+    {"nombre":"todo en cero","entrada":{"costo_materiales":0,"minutos":0,"valor_hora":0,"margen":30},"esperado":0},
+    {"nombre":"minutos por valor de la hora mayor que 32 bits","entrada":{"costo_materiales":0,"minutos":60000,"valor_hora":60000,"margen":0},"esperado":60000000}
+  ],
+  "marcas": [
+    {"nombre":"falta un peso para el anticipo","entrada":{"estado":"confirmado","total":20000,"anticipo":10000,"pagado":9999},"esperado":{"anticipo":"pendiente","pago_completo":false,"prenda_lista":false,"saldo":10001}},
+    {"nombre":"anticipo justo","entrada":{"estado":"confirmado","total":20000,"anticipo":10000,"pagado":10000},"esperado":{"anticipo":"recibido","pago_completo":false,"prenda_lista":false,"saldo":10000}},
+    {"nombre":"pago completo","entrada":{"estado":"listo","total":20000,"anticipo":10000,"pagado":20000},"esperado":{"anticipo":"recibido","pago_completo":true,"prenda_lista":true,"saldo":0}},
+    {"nombre":"pagó de más: saldo a favor","entrada":{"estado":"entregado","total":20000,"anticipo":10000,"pagado":25000},"esperado":{"anticipo":"recibido","pago_completo":true,"prenda_lista":true,"saldo":-5000}},
+    {"nombre":"prenda hecha sin anticipo","entrada":{"estado":"confirmado","total":30000,"anticipo":0,"pagado":0},"esperado":{"anticipo":"no_corresponde","pago_completo":false,"prenda_lista":false,"saldo":30000}},
+    {"nombre":"en confección todavía no está lista","entrada":{"estado":"en_confeccion","total":20000,"anticipo":10000,"pagado":0},"esperado":{"anticipo":"pendiente","pago_completo":false,"prenda_lista":false,"saldo":20000}},
+    {"nombre":"cancelado deja el saldo en cero","entrada":{"estado":"cancelado","total":20000,"anticipo":10000,"pagado":10000},"esperado":{"anticipo":"recibido","pago_completo":false,"prenda_lista":false,"saldo":0}}
+  ],
+  "destinos_posibles": [
+    {"nombre":"desde presupuesto","entrada":{"actual":"presupuesto","solo_prendas_hechas":false},"esperado":["confirmado","cancelado"]},
+    {"nombre":"desde presupuesto, solo prendas hechas","entrada":{"actual":"presupuesto","solo_prendas_hechas":true},"esperado":["confirmado","cancelado"]},
+    {"nombre":"desde confirmado","entrada":{"actual":"confirmado","solo_prendas_hechas":false},"esperado":["presupuesto","en_confeccion","entregado","cancelado"]},
+    {"nombre":"desde confirmado, solo prendas hechas","entrada":{"actual":"confirmado","solo_prendas_hechas":true},"esperado":["presupuesto","listo","entregado","cancelado"]},
+    {"nombre":"desde en_confeccion","entrada":{"actual":"en_confeccion","solo_prendas_hechas":false},"esperado":["confirmado","listo","entregado","cancelado"]},
+    {"nombre":"desde en_confeccion, solo prendas hechas","entrada":{"actual":"en_confeccion","solo_prendas_hechas":true},"esperado":["confirmado","listo","entregado","cancelado"]},
+    {"nombre":"desde listo","entrada":{"actual":"listo","solo_prendas_hechas":false},"esperado":["en_confeccion","entregado","cancelado"]},
+    {"nombre":"desde listo, solo prendas hechas","entrada":{"actual":"listo","solo_prendas_hechas":true},"esperado":["confirmado","entregado","cancelado"]},
+    {"nombre":"desde entregado","entrada":{"actual":"entregado","solo_prendas_hechas":false},"esperado":["listo"]},
+    {"nombre":"desde entregado, solo prendas hechas","entrada":{"actual":"entregado","solo_prendas_hechas":true},"esperado":["listo"]},
+    {"nombre":"desde cancelado","entrada":{"actual":"cancelado","solo_prendas_hechas":false},"esperado":["confirmado"]},
+    {"nombre":"desde cancelado, solo prendas hechas","entrada":{"actual":"cancelado","solo_prendas_hechas":true},"esperado":["confirmado"]}
+  ],
+  "confirmaciones": [
+    {"nombre":"empezar sin anticipo","entrada":{"actual":"confirmado","destino":"en_confeccion","marcas":{"anticipo":"pendiente","pago_completo":false,"prenda_lista":false,"saldo":20000},"solo_prendas_hechas":false,"tiene_consumo":false},"esperado":["sin_anticipo","registrar_consumo"]},
+    {"nombre":"empezar con anticipo","entrada":{"actual":"confirmado","destino":"en_confeccion","marcas":{"anticipo":"recibido","pago_completo":false,"prenda_lista":false,"saldo":10000},"solo_prendas_hechas":false,"tiene_consumo":false},"esperado":["registrar_consumo"]},
+    {"nombre":"volver a confección no pide anticipo ni consumo","entrada":{"actual":"listo","destino":"en_confeccion","marcas":{"anticipo":"pendiente","pago_completo":false,"prenda_lista":false,"saldo":20000},"solo_prendas_hechas":false,"tiene_consumo":true},"esperado":[]},
+    {"nombre":"saltar a entregado sin pagar","entrada":{"actual":"confirmado","destino":"entregado","marcas":{"anticipo":"pendiente","pago_completo":false,"prenda_lista":false,"saldo":20000},"solo_prendas_hechas":false,"tiene_consumo":false},"esperado":["sin_pago_completo","registrar_consumo"]},
+    {"nombre":"entregar con saldo y consumo ya registrado","entrada":{"actual":"listo","destino":"entregado","marcas":{"anticipo":"recibido","pago_completo":false,"prenda_lista":false,"saldo":10000},"solo_prendas_hechas":false,"tiene_consumo":true},"esperado":["sin_pago_completo"]},
+    {"nombre":"entregar pagado","entrada":{"actual":"listo","destino":"entregado","marcas":{"anticipo":"recibido","pago_completo":true,"prenda_lista":false,"saldo":0},"solo_prendas_hechas":false,"tiene_consumo":true},"esperado":[]},
+    {"nombre":"quedar listo sin consumo registrado","entrada":{"actual":"en_confeccion","destino":"listo","marcas":{"anticipo":"recibido","pago_completo":false,"prenda_lista":false,"saldo":10000},"solo_prendas_hechas":false,"tiene_consumo":false},"esperado":["registrar_consumo"]},
+    {"nombre":"prenda hecha pasa a lista sin preguntar","entrada":{"actual":"confirmado","destino":"listo","marcas":{"anticipo":"no_corresponde","pago_completo":false,"prenda_lista":false,"saldo":30000},"solo_prendas_hechas":true,"tiene_consumo":false},"esperado":[]},
+    {"nombre":"entregar prenda hecha sin pagar","entrada":{"actual":"listo","destino":"entregado","marcas":{"anticipo":"no_corresponde","pago_completo":false,"prenda_lista":false,"saldo":30000},"solo_prendas_hechas":true,"tiene_consumo":false},"esperado":["sin_pago_completo"]},
+    {"nombre":"volver de entregado a listo","entrada":{"actual":"entregado","destino":"listo","marcas":{"anticipo":"recibido","pago_completo":false,"prenda_lista":false,"saldo":10000},"solo_prendas_hechas":false,"tiene_consumo":false},"esperado":[]},
+    {"nombre":"reactivar con consumo","entrada":{"actual":"cancelado","destino":"confirmado","marcas":{"anticipo":"pendiente","pago_completo":false,"prenda_lista":false,"saldo":20000},"solo_prendas_hechas":false,"tiene_consumo":true},"esperado":["consumo_sigue_valido"]},
+    {"nombre":"reactivar sin consumo","entrada":{"actual":"cancelado","destino":"confirmado","marcas":{"anticipo":"pendiente","pago_completo":false,"prenda_lista":false,"saldo":20000},"solo_prendas_hechas":false,"tiene_consumo":false},"esperado":[]},
+    {"nombre":"cancelar no pide nada de esto","entrada":{"actual":"en_confeccion","destino":"cancelado","marcas":{"anticipo":"pendiente","pago_completo":false,"prenda_lista":false,"saldo":20000},"solo_prendas_hechas":false,"tiene_consumo":true},"esperado":[]},
+    {"nombre":"confirmar un presupuesto","entrada":{"actual":"presupuesto","destino":"confirmado","marcas":{"anticipo":"pendiente","pago_completo":false,"prenda_lista":false,"saldo":20000},"solo_prendas_hechas":false,"tiene_consumo":false},"esperado":[]},
+    {"nombre":"volver de confección a confirmado","entrada":{"actual":"en_confeccion","destino":"confirmado","marcas":{"anticipo":"pendiente","pago_completo":false,"prenda_lista":false,"saldo":20000},"solo_prendas_hechas":false,"tiene_consumo":true},"esperado":[]},
+    {"nombre":"cancelar sin consumo no pide registrarlo","entrada":{"actual":"confirmado","destino":"cancelado","marcas":{"anticipo":"pendiente","pago_completo":false,"prenda_lista":false,"saldo":20000},"solo_prendas_hechas":false,"tiene_consumo":false},"esperado":[]},
+    {"nombre":"entregar desde listo sin consumo lo pide","entrada":{"actual":"listo","destino":"entregado","marcas":{"anticipo":"recibido","pago_completo":true,"prenda_lista":false,"saldo":0},"solo_prendas_hechas":false,"tiene_consumo":false},"esperado":["registrar_consumo"]}
+  ],
+  "costo_fijado": [
+    {"nombre":"dos consumos del mismo artículo en una acción usan la existencia anterior","entrada":{"entradas":[{"id":"01900000-0000-7000-8000-000000000001","fecha":"2026-01-10","cantidad":10000,"costo":10000},{"id":"01900000-0000-7000-8000-000000000002","fecha":"2026-02-10","cantidad":10000,"costo":20000}],"existencia":15000,"cantidades":[1000,1000]},"esperado":[1667,1667]}
+  ],
+  "costo_materiales": [
+    {"nombre":"un artículo repetido se suma antes de costear","entrada":{"lineas":[{"articulo":"a","cantidad":500},{"articulo":"a","cantidad":500}],"articulos":[{"articulo":"a","existencia":1000,"entradas":[{"id":"01900000-0000-7000-8000-000000000001","fecha":"2026-01-10","cantidad":1000,"costo":1}]}]},"esperado":1},
+    {"nombre":"cada artículo se costea por separado","entrada":{"lineas":[{"articulo":"a","cantidad":500},{"articulo":"b","cantidad":2000},{"articulo":"a","cantidad":500}],"articulos":[{"articulo":"a","existencia":1000,"entradas":[{"id":"01900000-0000-7000-8000-000000000001","fecha":"2026-01-10","cantidad":1000,"costo":1}]},{"articulo":"b","existencia":1000,"entradas":[{"id":"01900000-0000-7000-8000-000000000002","fecha":"2026-01-10","cantidad":1000,"costo":300}]}]},"esperado":601},
+    {"nombre":"un artículo sin entradas cuesta cero","entrada":{"lineas":[{"articulo":"c","cantidad":1000}],"articulos":[]},"esperado":0}
+  ],
+  "costo_recuperado": [
+    {"nombre":"en proporción a lo consumido","entrada":{"costo_consumido":3000,"cantidad_consumida":1500,"cantidad":500,"ya_recuperado":0},"esperado":1000},
+    {"nombre":"primera mitad de un peso","entrada":{"costo_consumido":1,"cantidad_consumida":2000,"cantidad":1000,"ya_recuperado":0},"esperado":1},
+    {"nombre":"la segunda mitad no puede pasar de lo que queda","entrada":{"costo_consumido":1,"cantidad_consumida":2000,"cantidad":1000,"ya_recuperado":1},"esperado":0},
+    {"nombre":"recuperar más de lo consumido no supera su costo","entrada":{"costo_consumido":100,"cantidad_consumida":1000,"cantidad":2000,"ya_recuperado":0},"esperado":100},
+    {"nombre":"si ya se recuperó de más, es cero","entrada":{"costo_consumido":100,"cantidad_consumida":1000,"cantidad":500,"ya_recuperado":150},"esperado":0}
+  ],
+  "ganancia_por_hora": [
+    {"nombre":"ganancia por minutos","entrada":{"ganancia":12000,"minutos":90},"esperado":8000},
+    {"nombre":"una pérdida se redondea alejándose de cero","entrada":{"ganancia":-1000,"minutos":90},"esperado":-667},
+    {"nombre":"mitad exacta sube","entrada":{"ganancia":1,"minutos":120},"esperado":1},
+    {"nombre":"sin minutos no hay cifra","entrada":{"ganancia":5000,"minutos":0},"esperado":null}
+  ],
+  "revisar": [
+    {"nombre":"entregar una prenda hecha, sin materiales, está bien","entrada":{"estado":"entregado","conserva_consumo":false,"items":[{"id":"i","prenda_id":"vestido","quitado":false}],"materiales":[],"consumos":[{"item":"i","articulo":"vestido"}],"conflicto":false},"esperado":[]},
+    {"nombre":"cancelado con la prenda hecha descontada","entrada":{"estado":"cancelado","conserva_consumo":false,"items":[{"id":"i","prenda_id":"vestido","quitado":false}],"materiales":[],"consumos":[{"item":"i","articulo":"vestido"}],"conflicto":false},"esperado":["consumo_sobra"]},
+    {"nombre":"cancelado conservando el consumo","entrada":{"estado":"cancelado","conserva_consumo":true,"items":[{"id":"i","prenda_id":null,"quitado":false}],"materiales":[{"item":"i","articulo":"tela","quitado":false,"aporta_clienta":false}],"consumos":[{"item":"i","articulo":"tela"}],"conflicto":false},"esperado":[]},
+    {"nombre":"material extra sin filas previstas no cuenta como quitado","entrada":{"estado":"entregado","conserva_consumo":false,"items":[{"id":"i","prenda_id":null,"quitado":false}],"materiales":[],"consumos":[{"item":"i","articulo":"hilo"}],"conflicto":false},"esperado":[]},
+    {"nombre":"consumir solo la prenda hecha no reemplaza al material","entrada":{"estado":"entregado","conserva_consumo":false,"items":[{"id":"i","prenda_id":null,"quitado":false},{"id":"j","prenda_id":"vestido","quitado":false}],"materiales":[{"item":"i","articulo":"tela","quitado":false,"aporta_clienta":false}],"consumos":[{"item":"j","articulo":"vestido"}],"conflicto":false},"esperado":["falta_consumo"]},
+    {"nombre":"lo que trae la clienta no exige consumo","entrada":{"estado":"en_confeccion","conserva_consumo":false,"items":[{"id":"i","prenda_id":null,"quitado":false}],"materiales":[{"item":"i","articulo":"tela","quitado":false,"aporta_clienta":true}],"consumos":[],"conflicto":false},"esperado":[]},
+    {"nombre":"todas las filas del material quitadas","entrada":{"estado":"listo","conserva_consumo":false,"items":[{"id":"i","prenda_id":null,"quitado":false}],"materiales":[{"item":"i","articulo":"tela","quitado":true,"aporta_clienta":false},{"item":"i","articulo":"tela","quitado":true,"aporta_clienta":false},{"item":"i","articulo":"hilo","quitado":false,"aporta_clienta":false}],"consumos":[{"item":"i","articulo":"tela"}],"conflicto":false},"esperado":["consumo_de_quitado"]},
+    {"nombre":"queda una fila sin quitar","entrada":{"estado":"listo","conserva_consumo":false,"items":[{"id":"i","prenda_id":null,"quitado":false}],"materiales":[{"item":"i","articulo":"tela","quitado":true,"aporta_clienta":false},{"item":"i","articulo":"tela","quitado":false,"aporta_clienta":false}],"consumos":[{"item":"i","articulo":"tela"}],"conflicto":false},"esperado":[]},
+    {"nombre":"consumo de un ítem quitado","entrada":{"estado":"listo","conserva_consumo":false,"items":[{"id":"i","prenda_id":null,"quitado":true}],"materiales":[],"consumos":[{"item":"i","articulo":"tela"}],"conflicto":false},"esperado":["consumo_de_quitado"]},
+    {"nombre":"conflicto de mezcla","entrada":{"estado":"confirmado","conserva_consumo":false,"items":[{"id":"i","prenda_id":null,"quitado":false}],"materiales":[],"consumos":[],"conflicto":true},"esperado":["conflicto"]}
+  ],
+  "conflicto": [
+    {"nombre":"el mismo consumo anotado en dos equipos","entrada":{"tabla":"mov_stock","primero":{"articulo_id":"01900000-0000-7000-8000-000000000001","tipo":"consumo","cantidad":-1000,"costo":1667,"fecha":"2026-03-01","pedido_id":"01900000-0000-7000-8000-000000000002","pedido_item_id":"01900000-0000-7000-8000-000000000003","grupo_id":"01900000-0000-7000-8000-000000000004","nota":"","creado_en":1},"segundo":{"articulo_id":"01900000-0000-7000-8000-000000000001","tipo":"consumo","cantidad":-1000,"costo":1714,"fecha":"2026-03-02","pedido_id":"01900000-0000-7000-8000-000000000002","pedido_item_id":"01900000-0000-7000-8000-000000000003","grupo_id":"01900000-0000-7000-8000-000000000005","nota":"x","creado_en":2}},"esperado":false},
+    {"nombre":"cantidades distintas","entrada":{"tabla":"mov_stock","primero":{"articulo_id":"01900000-0000-7000-8000-000000000001","tipo":"consumo","cantidad":-1000,"costo":1667,"fecha":"2026-03-01","pedido_id":"01900000-0000-7000-8000-000000000002","pedido_item_id":"01900000-0000-7000-8000-000000000003","grupo_id":"01900000-0000-7000-8000-000000000004","nota":"","creado_en":1},"segundo":{"articulo_id":"01900000-0000-7000-8000-000000000001","tipo":"consumo","cantidad":-1500,"costo":1667,"fecha":"2026-03-01","pedido_id":"01900000-0000-7000-8000-000000000002","pedido_item_id":"01900000-0000-7000-8000-000000000003","grupo_id":"01900000-0000-7000-8000-000000000004","nota":"","creado_en":1}},"esperado":true},
+    {"nombre":"artículo distinto","entrada":{"tabla":"mov_stock","primero":{"articulo_id":"01900000-0000-7000-8000-000000000001","tipo":"consumo","cantidad":-1000,"costo":1667,"fecha":"2026-03-01","pedido_id":"01900000-0000-7000-8000-000000000002","pedido_item_id":"01900000-0000-7000-8000-000000000003","grupo_id":"01900000-0000-7000-8000-000000000004","nota":"","creado_en":1},"segundo":{"articulo_id":"01900000-0000-7000-8000-000000000006","tipo":"consumo","cantidad":-1000,"costo":1667,"fecha":"2026-03-01","pedido_id":"01900000-0000-7000-8000-000000000002","pedido_item_id":"01900000-0000-7000-8000-000000000003","grupo_id":"01900000-0000-7000-8000-000000000004","nota":"","creado_en":1}},"esperado":true},
+    {"nombre":"compra corregida con dos costos","entrada":{"tabla":"mov_stock","primero":{"articulo_id":"01900000-0000-7000-8000-000000000001","tipo":"compra","cantidad":-1000,"costo":1667,"fecha":"2026-03-01","pedido_id":"01900000-0000-7000-8000-000000000002","pedido_item_id":"01900000-0000-7000-8000-000000000003","grupo_id":"01900000-0000-7000-8000-000000000004","nota":"","creado_en":1},"segundo":{"articulo_id":"01900000-0000-7000-8000-000000000001","tipo":"compra","cantidad":-1000,"costo":2000,"fecha":"2026-03-01","pedido_id":"01900000-0000-7000-8000-000000000002","pedido_item_id":"01900000-0000-7000-8000-000000000003","grupo_id":"01900000-0000-7000-8000-000000000004","nota":"","creado_en":1}},"esperado":true},
+    {"nombre":"carga inicial corregida con dos costos","entrada":{"tabla":"mov_stock","primero":{"articulo_id":"01900000-0000-7000-8000-000000000001","tipo":"inicial","cantidad":-1000,"costo":1667,"fecha":"2026-03-01","pedido_id":"01900000-0000-7000-8000-000000000002","pedido_item_id":"01900000-0000-7000-8000-000000000003","grupo_id":"01900000-0000-7000-8000-000000000004","nota":"","creado_en":1},"segundo":{"articulo_id":"01900000-0000-7000-8000-000000000001","tipo":"inicial","cantidad":-1000,"costo":2000,"fecha":"2026-03-01","pedido_id":"01900000-0000-7000-8000-000000000002","pedido_item_id":"01900000-0000-7000-8000-000000000003","grupo_id":"01900000-0000-7000-8000-000000000004","nota":"","creado_en":1}},"esperado":true},
+    {"nombre":"dinero con importe distinto","entrada":{"tabla":"mov_dinero","primero":{"tipo":"compra","importe":5000,"fecha":"2026-03-01","pedido_id":null,"grupo_id":"01900000-0000-7000-8000-000000000004","nota":"","creado_en":1},"segundo":{"tipo":"compra","importe":6000,"fecha":"2026-03-01","pedido_id":null,"grupo_id":"01900000-0000-7000-8000-000000000004","nota":"","creado_en":1}},"esperado":true},
+    {"nombre":"dinero con la misma cifra","entrada":{"tabla":"mov_dinero","primero":{"tipo":"compra","importe":5000,"fecha":"2026-03-01","pedido_id":null,"grupo_id":"01900000-0000-7000-8000-000000000004","nota":"","creado_en":1},"segundo":{"tipo":"compra","importe":5000,"fecha":"2026-03-01","pedido_id":null,"grupo_id":"01900000-0000-7000-8000-000000000004","nota":"x","creado_en":2}},"esperado":false},
+    {"nombre":"dos anulaciones del mismo movimiento","entrada":{"tabla":"anulacion","primero":{"tabla":"mov_stock","movimiento_id":"01900000-0000-7000-8000-000000000001","creado_en":1},"segundo":{"tabla":"mov_stock","movimiento_id":"01900000-0000-7000-8000-000000000001","creado_en":2}},"esperado":false}
+  ]
+}

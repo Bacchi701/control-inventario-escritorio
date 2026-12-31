@@ -1,0 +1,436 @@
+import { ScrollView, AboutSlint } from "std-widgets.slint";
+import { Tema } from "tema.slint";
+import { Boton, TipoBoton, Segmentos, Campo, EstadoVacio, Apoyo, Capas } from "comun.slint";
+import { Lista, FilaLista, Sucesos, ListaSucesos, FilaSuceso } from "lista.slint";
+
+export struct Cifra { etiqueta: string, valor: string, alerta: bool }
+
+// ---------- Inventario y Clientas: misma forma, lista con ficha ----------
+export struct Ficha { titulo: string, resumen: string, destacado: string, destacado-etiqueta: string, notas: string, archivada: bool }
+
+export global Inventario {
+    in property <[FilaLista]> lista;
+    in-out property <int> elegido: -1;
+    in-out property <int> tipo: 0;            // 0 materiales, 1 prendas, 2 modelos
+    in-out property <string> buscar;
+    in property <bool> hay-detalle;
+    in property <Ficha> ficha;
+    in property <[Cifra]> cifras;
+    in property <[FilaSuceso]> movimientos;
+    callback elegir(int);
+    callback filtrar();
+    callback accion(string);                  // nuevo, editar, comprar, contar, merma, producir, vender
+    callback deshacer(string);
+    callback corregir(string);
+}
+export global Clientas {
+    in property <[FilaLista]> lista;
+    in-out property <int> elegido: -1;
+    in-out property <string> buscar;
+    in property <bool> hay-detalle;
+    in property <Ficha> ficha;
+    in property <[Cifra]> cifras;
+    in property <[FilaLista]> pedidos;
+    callback elegir(int);
+    callback filtrar();
+    callback accion(string);                  // nueva, editar, pedido
+    callback abrir-pedido(string);
+}
+export global Dinero {
+    in property <string> mes;
+    in property <string> ganancia;
+    in property <string> caja;
+    in property <[Cifra]> desglose-ganancia;
+    in property <[Cifra]> desglose-caja;
+    in property <string> por-hora;
+    in property <[FilaSuceso]> movimientos;
+    callback mover-mes(int);
+    callback accion(string);                  // gasto
+    callback deshacer(string);
+    callback corregir(string);
+}
+export global Historial {
+    in property <[FilaSuceso]> sucesos;
+    callback mas();
+    callback deshacer(string);
+    callback corregir(string);
+}
+export struct SeccionHoy { titulo: string, clase: string, filas: [FilaLista] }
+export global Hoy {
+    in property <string> fecha;
+    in property <bool> primera-vez;
+    in property <[SeccionHoy]> secciones;
+    callback abrir(string, string);           // clase, id
+    callback accion(string);                  // pedido, compra, pago, gasto, material
+}
+export struct AvisoCelular { texto: string, boton: string, accion: string }
+export struct FilaEquipo { id: string, nombre: string, detalle: string, este: bool }
+export global Ajustes {
+    // 0 sin configurar, 1 activando, 2 activa, 3 por decidir, 4 llaves ilegibles
+    in property <int> celular-estado;
+    in property <[string]> celular-lineas;
+    in property <[AvisoCelular]> celular-avisos;
+    in property <[FilaEquipo]> celular-equipos;
+    callback quitar-equipo(string);
+    in property <[Cifra]> valores;
+    in property <string> version;
+    in property <string> ultima-copia;
+    // editar, exportar, importar, volver, csv, y las del celular
+    callback accion(string);
+}
+
+component Titulo inherits Text { font-size: 18px; font-weight: 600; color: Tema.tinta; }
+
+component Dato inherits VerticalLayout {
+    in property <Cifra> c;
+    spacing: 1px; horizontal-stretch: 0;
+    Apoyo { text: c.etiqueta; wrap: no-wrap; }
+    Text { text: c.valor; font-size: 18px; font-weight: 600; color: c.alerta ? Tema.alerta : Tema.tinta; }
+}
+
+component Cabecera inherits HorizontalLayout {
+    in property <Ficha> f;
+    spacing: 20px;
+    VerticalLayout {
+        spacing: 4px; horizontal-stretch: 1;
+        Text { text: f.titulo; font-size: Tema.titulo; font-weight: 600; color: Tema.tinta; wrap: word-wrap; }
+        if f.resumen != "": Text { text: f.resumen; font-size: Tema.cuerpo; color: Tema.suave; wrap: word-wrap; }
+        if f.archivada: Text { text: "Archivada"; font-size: Tema.apoyo; font-weight: 600; color: Tema.alerta; }
+    }
+    if f.destacado != "": VerticalLayout {
+        horizontal-stretch: 0; alignment: start;
+        Text { text: f.destacado; font-size: Tema.importe; font-weight: 600; color: Tema.tinta; horizontal-alignment: right; }
+        Text { text: f.destacado-etiqueta; font-size: Tema.apoyo; color: Tema.suave; horizontal-alignment: right; }
+    }
+}
+
+component FilaAbrir inherits FocusScope {
+    in property <FilaLista> f;
+    callback pulsado();
+    enabled: Capas.actual == 0;
+    focus-on-click: false;
+    focus-gained(_) => { Capas.fila-con-foco = true; }
+    focus-lost(_) => { Capas.fila-con-foco = false; }
+    height: 56px;
+    accessible-role: button;
+    accessible-label: f.titulo + ", " + f.apoyo + ", " + f.derecha + (f.aviso != "" ? ", " + f.aviso : "");
+    accessible-enabled: root.enabled;
+    accessible-action-default => { if (root.enabled) { root.pulsado(); } }
+    key-pressed(e) => { if (e.text == Key.Return || e.text == " ") { if (!e.repeat) { root.pulsado(); } return accept; } reject }
+    Rectangle {
+        // El fondo sobresale para que el texto quede alineado con el título de la sección.
+        x: -12px; width: parent.width + 24px;
+        background: t.pressed ? Tema.presionado : t.has-hover ? Tema.encima : transparent;
+        border-width: root.has-focus ? 2px : 0px;
+        border-color: Tema.azul;
+        HorizontalLayout {
+            padding-left: 12px; padding-right: 12px; spacing: 16px;
+            VerticalLayout {
+                alignment: center; spacing: 2px; horizontal-stretch: 1;
+                Text { text: f.titulo; font-size: Tema.cuerpo; font-weight: 600; color: Tema.tinta; overflow: elide; min-width: 80px; }
+                Text { text: f.apoyo; font-size: Tema.apoyo; color: Tema.suave; overflow: elide; min-width: 80px; }
+            }
+            VerticalLayout {
+                alignment: center; spacing: 2px; horizontal-stretch: 0;
+                Text { text: f.derecha; font-size: Tema.cuerpo; color: Tema.tinta; horizontal-alignment: right; }
+                if f.aviso != "": Text { text: f.aviso; font-size: Tema.apoyo; font-weight: 600; color: Tema.alerta; horizontal-alignment: right; }
+            }
+        }
+        Rectangle { x: 12px; width: parent.width - 24px; y: parent.height - 1px; height: 1px; background: Tema.linea; }
+    }
+    t := TouchArea { enabled: root.enabled; mouse-cursor: pointer; clicked => { root.pulsado(); } }
+}
+
+export component VistaInventario inherits HorizontalLayout {
+    public function enfocar-busqueda() { b.enfocar(); }
+    public function enfocar-lista() { l.focus(); }
+    VerticalLayout {
+        width: Tema.ancho-lista;
+        VerticalLayout {
+            padding: 16px; padding-top: 24px; spacing: 16px; vertical-stretch: 0;
+            HorizontalLayout {
+                Text { text: "Inventario"; font-size: Tema.titulo; font-weight: 600; color: Tema.tinta; horizontal-stretch: 1; vertical-alignment: center; }
+                Boton {
+                    texto: Inventario.tipo == 0 ? "Nuevo material" : Inventario.tipo == 1 ? "Nueva prenda" : "Nuevo modelo";
+                    tipo: TipoBoton.principal; pulsado => { Inventario.accion("nuevo"); }
+                }
+            }
+            b := Campo { pista: "Buscar por nombre"; texto <=> Inventario.buscar; cambiado => { Inventario.filtrar(); } }
+            HorizontalLayout {
+                alignment: start;
+                Segmentos { etiqueta: "Qué ver del inventario"; opciones: ["Materiales", "Prendas", "Modelos"]; elegido <=> Inventario.tipo; cambiado => { Inventario.filtrar(); } }
+            }
+        }
+        Rectangle { height: 1px; background: Tema.linea; }
+        Rectangle {
+            vertical-stretch: 1;
+            l := Lista { etiqueta: "Inventario"; filas: Inventario.lista; elegida <=> Inventario.elegido; elegir(i) => { Inventario.elegir(i); } }
+            if Inventario.lista.length == 0: EstadoVacio {
+                titulo: Inventario.buscar != "" ? "Nada coincide" : Inventario.tipo == 0 ? "Aún no hay materiales" : Inventario.tipo == 1 ? "Aún no hay prendas en stock" : "Aún no hay modelos";
+                texto: Inventario.buscar != "" ? "Prueba con otra parte del nombre."
+                    : Inventario.tipo == 0 ? "Anota las telas, hilos y cierres que ya tienes. La app descuenta lo que uses."
+                    : Inventario.tipo == 1 ? "Anota las prendas ya hechas que tienes para vender."
+                    : "Un modelo guarda los materiales y el tiempo de una prenda que repites, para no escribirlos cada vez.";
+            }
+        }
+    }
+    Rectangle { width: 1px; background: Tema.linea; }
+    Rectangle {
+        horizontal-stretch: 1;
+        background: Tema.superficie;
+        if !Inventario.hay-detalle: EstadoVacio { titulo: Inventario.tipo == 2 ? "Elige un modelo" : "Elige un artículo"; texto: Inventario.tipo == 2 ? "Verás sus materiales y lo que cuesta hacerlo." : "Verás cuánto queda, cuánto está reservado y sus movimientos."; }
+        if Inventario.hay-detalle: sv := ScrollView {
+            content-width: self.visible-width;
+            content-height: c.preferred-height;
+            c := VerticalLayout {
+                x: 0; y: 0;
+                width: min(sv.visible-width, 760px);
+                padding: 28px; padding-top: 24px; spacing: 20px; alignment: start;
+                Cabecera { f: Inventario.ficha; }
+                FlexboxLayout { spacing-horizontal: 28px; spacing-vertical: 12px; for x in Inventario.cifras: Dato { c: x; } }
+                if Inventario.tipo == 0: FlexboxLayout {
+                    spacing: 12px;
+                    Boton { texto: "Registrar compra"; tipo: TipoBoton.principal; pulsado => { Inventario.accion("comprar"); } }
+                    Boton { texto: "Contar"; pulsado => { Inventario.accion("contar"); } }
+                    Boton { texto: "Se perdió o dañó"; pulsado => { Inventario.accion("merma"); } }
+                    Boton { texto: "Editar"; pulsado => { Inventario.accion("editar"); } }
+                }
+                if Inventario.tipo == 1: FlexboxLayout {
+                    spacing: 12px;
+                    Boton { texto: "Vender"; tipo: TipoBoton.principal; pulsado => { Inventario.accion("vender"); } }
+                    Boton { texto: "Hice más"; pulsado => { Inventario.accion("producir"); } }
+                    Boton { texto: "Contar"; pulsado => { Inventario.accion("contar"); } }
+                    Boton { texto: "Se dañó"; pulsado => { Inventario.accion("merma"); } }
+                    Boton { texto: "Editar"; pulsado => { Inventario.accion("editar"); } }
+                }
+                if Inventario.tipo == 2: FlexboxLayout {
+                    spacing: 12px;
+                    Boton { texto: "Pedido con este modelo"; tipo: TipoBoton.principal; pulsado => { Inventario.accion("pedido"); } }
+                    Boton { texto: "Editar"; pulsado => { Inventario.accion("editar"); } }
+                }
+                if Inventario.ficha.notas != "": Text { text: Inventario.ficha.notas; font-size: Tema.cuerpo; color: Tema.tinta; wrap: word-wrap; }
+                Titulo { text: Inventario.tipo == 2 ? "Materiales por prenda" : "Movimientos"; }
+                if Inventario.movimientos.length == 0: Apoyo { text: Inventario.tipo == 2 ? "Este modelo no lleva materiales anotados" : "Todavía no hay movimientos"; }
+                Sucesos { filas: Inventario.movimientos; deshacer(id) => { Inventario.deshacer(id); } corregir(id) => { Inventario.corregir(id); } }
+            }
+        }
+    }
+}
+
+export component VistaClientas inherits HorizontalLayout {
+    public function enfocar-busqueda() { b.enfocar(); }
+    public function enfocar-lista() { l.focus(); }
+    VerticalLayout {
+        width: Tema.ancho-lista;
+        VerticalLayout {
+            padding: 16px; padding-top: 24px; spacing: 16px; vertical-stretch: 0;
+            HorizontalLayout {
+                Text { text: "Clientas"; font-size: Tema.titulo; font-weight: 600; color: Tema.tinta; horizontal-stretch: 1; vertical-alignment: center; }
+                Boton { texto: "Nueva clienta"; tipo: TipoBoton.principal; pulsado => { Clientas.accion("nueva"); } }
+            }
+            b := Campo { pista: "Buscar por nombre o teléfono"; texto <=> Clientas.buscar; cambiado => { Clientas.filtrar(); } }
+        }
+        Rectangle { height: 1px; background: Tema.linea; }
+        Rectangle {
+            vertical-stretch: 1;
+            l := Lista { etiqueta: "Clientas"; filas: Clientas.lista; elegida <=> Clientas.elegido; elegir(i) => { Clientas.elegir(i); } }
+            if Clientas.lista.length == 0: EstadoVacio {
+                titulo: Clientas.buscar != "" ? "Nadie coincide" : "Aún no hay clientas";
+                texto: Clientas.buscar != "" ? "Prueba con otra parte del nombre." : "Se agregan solas al anotar un pedido, o puedes crearlas aquí con sus medidas.";
+            }
+        }
+    }
+    Rectangle { width: 1px; background: Tema.linea; }
+    Rectangle {
+        horizontal-stretch: 1;
+        background: Tema.superficie;
+        if !Clientas.hay-detalle: EstadoVacio { titulo: "Elige una clienta"; texto: "Verás su teléfono, sus medidas y sus pedidos."; }
+        if Clientas.hay-detalle: sv := ScrollView {
+            content-width: self.visible-width;
+            content-height: c.preferred-height;
+            c := VerticalLayout {
+                x: 0; y: 0;
+                width: min(sv.visible-width, 760px);
+                padding: 28px; padding-top: 24px; spacing: 20px; alignment: start;
+                Cabecera { f: Clientas.ficha; }
+                FlexboxLayout {
+                    spacing: 12px;
+                    Boton { texto: "Nuevo pedido"; tipo: TipoBoton.principal; pulsado => { Clientas.accion("pedido"); } }
+                    Boton { texto: "Editar"; pulsado => { Clientas.accion("editar"); } }
+                }
+                if Clientas.cifras.length > 0: Titulo { text: "Medidas"; }
+                for x in Clientas.cifras: HorizontalLayout {
+                    spacing: 16px;
+                    Text { text: x.etiqueta; font-size: Tema.cuerpo; color: Tema.suave; width: 180px; wrap: word-wrap; }
+                    Text { text: x.valor; font-size: Tema.cuerpo; color: Tema.tinta; horizontal-stretch: 1; wrap: word-wrap; }
+                }
+                if Clientas.ficha.notas != "": Titulo { text: "Notas"; }
+                if Clientas.ficha.notas != "": Text { text: Clientas.ficha.notas; font-size: Tema.cuerpo; color: Tema.tinta; wrap: word-wrap; }
+                Titulo { text: "Pedidos"; }
+                if Clientas.pedidos.length == 0: Apoyo { text: "Todavía no tiene pedidos"; }
+                VerticalLayout { for p in Clientas.pedidos: FilaAbrir { f: p; pulsado => { Clientas.abrir-pedido(p.id); } } }
+            }
+        }
+    }
+}
+
+export component VistaHoy inherits ScrollView {
+    content-width: self.visible-width;
+    content-height: c.preferred-height;
+    c := VerticalLayout {
+        x: 0; y: 0;
+        width: min(root.visible-width, 900px);
+        padding: 28px; padding-top: 24px; spacing: 20px; alignment: start;
+        VerticalLayout {
+            spacing: 2px;
+            Text { text: "Hoy"; font-size: Tema.titulo; font-weight: 600; color: Tema.tinta; }
+            Text { text: Hoy.fecha; font-size: Tema.cuerpo; color: Tema.suave; }
+        }
+        FlexboxLayout {
+            spacing: 12px;
+            Boton { texto: "Nuevo pedido"; tipo: TipoBoton.principal; pulsado => { Hoy.accion("pedido"); } }
+            Boton { texto: "Registrar pago"; pulsado => { Hoy.accion("pago"); } }
+            Boton { texto: "Compra"; pulsado => { Hoy.accion("compra"); } }
+            Boton { texto: "Gasto"; pulsado => { Hoy.accion("gasto"); } }
+        }
+        if Hoy.primera-vez: VerticalLayout {
+            padding-top: 12px; spacing: 12px;
+            Titulo { text: "Empieza por lo que tienes a mano"; }
+            Text { text: "Anota las telas y prendas que ya tienes, o crea directamente el primer pedido. Lo que cargues como existencia inicial no cuenta como gasto."; font-size: Tema.cuerpo; color: Tema.suave; wrap: word-wrap; }
+            HorizontalLayout { alignment: start; Boton { texto: "Anotar un material"; pulsado => { Hoy.accion("material"); } } }
+        }
+        if !Hoy.primera-vez && Hoy.secciones.length == 0: VerticalLayout {
+            padding-top: 12px; spacing: 8px;
+            Titulo { text: "No hay nada pendiente"; }
+            Text { text: "Aquí verás las próximas entregas, los anticipos sin recibir y los materiales que falten."; font-size: Tema.cuerpo; color: Tema.suave; wrap: word-wrap; }
+        }
+        for s in Hoy.secciones: VerticalLayout {
+            spacing: 4px;
+            Titulo { text: s.titulo; }
+            VerticalLayout { for f in s.filas: FilaAbrir { f: f; pulsado => { Hoy.abrir(s.clase, f.id); } } }
+        }
+    }
+}
+
+component Desglose inherits VerticalLayout {
+    in property <string> titulo;
+    in property <string> valor;
+    in property <string> explica;
+    in property <[Cifra]> lineas;
+    horizontal-stretch: 1; preferred-width: 0px;
+    alignment: start;
+    Text { text: root.titulo; font-size: 18px; font-weight: 600; color: Tema.tinta; }
+    Text { text: root.valor; font-size: Tema.importe; font-weight: 600; color: Tema.tinta; }
+    Apoyo { text: root.explica; }
+    Rectangle { height: 8px; }
+    for l in root.lineas: HorizontalLayout {
+        padding-top: 4px; padding-bottom: 4px; spacing: 12px;
+        Text { text: l.etiqueta; font-size: Tema.cuerpo; color: Tema.suave; horizontal-stretch: 1; overflow: elide; min-width: 60px; }
+        Text { text: l.valor; font-size: Tema.cuerpo; color: Tema.tinta; horizontal-stretch: 0; }
+    }
+}
+
+export component VistaDinero inherits VerticalLayout {
+    padding: 28px; padding-top: 24px; spacing: 20px;
+    HorizontalLayout {
+        spacing: 12px; vertical-stretch: 0;
+        Text { text: "Dinero"; font-size: Tema.titulo; font-weight: 600; color: Tema.tinta; vertical-alignment: center; horizontal-stretch: 1; }
+        Boton { texto: "Mes anterior"; pulsado => { Dinero.mover-mes(-1); } }
+        Text { text: Dinero.mes; font-size: Tema.cuerpo; font-weight: 600; color: Tema.tinta; vertical-alignment: center; horizontal-alignment: center; min-width: 140px; }
+        Boton { texto: "Mes siguiente"; pulsado => { Dinero.mover-mes(1); } }
+        Boton { texto: "Registrar gasto"; tipo: TipoBoton.principal; pulsado => { Dinero.accion("gasto"); } }
+    }
+    HorizontalLayout {
+        spacing: 40px; vertical-stretch: 0;
+        Desglose { titulo: "Ganancia"; valor: Dinero.ganancia; explica: "Lo entregado y vendido, menos sus materiales y los gastos. " + Dinero.por-hora; lineas: Dinero.desglose-ganancia; }
+        Desglose { titulo: "Caja"; valor: Dinero.caja; explica: "El dinero que entró menos el que salió, aunque el pedido siga abierto."; lineas: Dinero.desglose-caja; }
+    }
+    Titulo { text: "Movimientos del mes"; vertical-stretch: 0; }
+    if Dinero.movimientos.length == 0: Apoyo { text: "No hay movimientos en este mes"; vertical-stretch: 1; }
+    if Dinero.movimientos.length > 0: ListaSucesos { vertical-stretch: 1; filas: Dinero.movimientos; deshacer(id) => { Dinero.deshacer(id); } corregir(id) => { Dinero.corregir(id); } }
+}
+
+export component VistaHistorial inherits VerticalLayout {
+    padding: 28px; padding-top: 24px; spacing: 12px;
+    Text { text: "Historial"; font-size: Tema.titulo; font-weight: 600; color: Tema.tinta; vertical-stretch: 0; }
+    Text { text: "Todo lo que has registrado, por día. Si algo quedó mal, puedes corregirlo o deshacerlo."; font-size: Tema.cuerpo; color: Tema.suave; wrap: word-wrap; vertical-stretch: 0; }
+    if Historial.sucesos.length == 0: EstadoVacio { titulo: "Todavía no hay movimientos"; texto: "Las compras, los pagos y lo que uses en cada pedido quedarán aquí."; }
+    if Historial.sucesos.length > 0: ListaSucesos { vertical-stretch: 1; filas: Historial.sucesos; deshacer(id) => { Historial.deshacer(id); } corregir(id) => { Historial.corregir(id); } al-final => { Historial.mas(); } }
+}
+
+export component VistaAjustes inherits ScrollView {
+    content-width: self.visible-width;
+    content-height: c.preferred-height;
+    c := VerticalLayout {
+        x: 0; y: 0;
+        width: min(root.visible-width, 760px);
+        padding: 28px; padding-top: 24px; spacing: 16px; alignment: start;
+        Text { text: "Ajustes"; font-size: Tema.titulo; font-weight: 600; color: Tema.tinta; }
+        Titulo { text: "Precios y avisos"; }
+        for x in Ajustes.valores: HorizontalLayout {
+            Text { text: x.etiqueta; font-size: Tema.cuerpo; color: Tema.suave; width: 300px; }
+            Text { text: x.valor; font-size: Tema.cuerpo; font-weight: 600; color: Tema.tinta; horizontal-stretch: 1; }
+        }
+        HorizontalLayout { alignment: start; Boton { texto: "Cambiar"; pulsado => { Ajustes.accion("editar"); } } }
+        Rectangle { height: 8px; }
+        Titulo { text: "Celular"; }
+        for a in Ajustes.celular-avisos: Rectangle {
+            border-radius: Tema.radio;
+            border-width: 1px;
+            border-color: Tema.borde-campo;
+            background: Tema.superficie;
+            HorizontalLayout {
+                padding: 12px; spacing: 16px;
+                Text { text: a.texto; font-size: Tema.cuerpo; color: Tema.tinta; wrap: word-wrap; horizontal-stretch: 1; min-width: 100px; vertical-alignment: center; }
+                VerticalLayout { alignment: center; Boton { texto: a.boton; pulsado => { Ajustes.accion(a.accion); } } }
+            }
+        }
+        if Ajustes.celular-estado == 0: VerticalLayout {
+            spacing: 12px;
+            Text { text: "Usa los mismos datos en el celular y en este computador. Viajan cifrados: nadie más puede leerlos."; font-size: Tema.cuerpo; color: Tema.suave; wrap: word-wrap; }
+            FlexboxLayout {
+                spacing: 12px;
+                Boton { texto: "Activar la sincronización"; pulsado => { Ajustes.accion("activar"); } }
+                Boton { texto: "Ya tengo una hoja de recuperación"; pulsado => { Ajustes.accion("recuperar"); } }
+            }
+        }
+        if Ajustes.celular-estado != 0 && Ajustes.celular-estado != 4: VerticalLayout {
+            spacing: 12px;
+            VerticalLayout {
+                spacing: 4px;
+                for l in Ajustes.celular-lineas: Text { text: l; font-size: Tema.cuerpo; color: Tema.suave; wrap: word-wrap; }
+            }
+            FlexboxLayout {
+                spacing: 12px;
+                Boton { texto: "Sincronizar ahora"; pulsado => { Ajustes.accion("ahora"); } }
+                if Ajustes.celular-estado == 2: Boton { texto: "Conectar un celular"; pulsado => { Ajustes.accion("conectar"); } }
+                Boton { texto: "Dejar de sincronizar"; tipo: TipoBoton.discreto; pulsado => { Ajustes.accion("dejar"); } }
+            }
+            VerticalLayout {
+                for e in Ajustes.celular-equipos: HorizontalLayout {
+                    padding-top: 4px; padding-bottom: 4px; spacing: 16px;
+                    VerticalLayout {
+                        horizontal-stretch: 1; alignment: center; spacing: 2px;
+                        Text { text: e.nombre; font-size: Tema.cuerpo; font-weight: 600; color: Tema.tinta; overflow: elide; min-width: 80px; }
+                        Apoyo { text: e.detalle; }
+                    }
+                    if !e.este: VerticalLayout { alignment: center; Boton { texto: "Quitar"; pulsado => { Ajustes.quitar-equipo(e.id); } } }
+                }
+            }
+        }
+        Rectangle { height: 8px; }
+        Titulo { text: "Copias de seguridad"; }
+        Text { text: Ajustes.ultima-copia; font-size: Tema.cuerpo; color: Tema.suave; wrap: word-wrap; }
+        FlexboxLayout {
+            spacing: 12px;
+            Boton { texto: "Guardar una copia"; pulsado => { Ajustes.accion("exportar"); } }
+            Boton { texto: "Recuperar una copia"; pulsado => { Ajustes.accion("importar"); } }
+            Boton { texto: "Volver a una copia de este computador"; pulsado => { Ajustes.accion("volver"); } }
+            Boton { texto: "Exportar para Excel"; pulsado => { Ajustes.accion("csv"); } }
+        }
+        Rectangle { height: 8px; }
+        Titulo { text: "Acerca de"; }
+        Text { text: "Taller " + Ajustes.version + (Ajustes.celular-estado == 0 || Ajustes.celular-estado == 4 ? ". Tus datos se guardan en este computador." : ". Tus datos se guardan en este computador y viajan cifrados a tus otros equipos."); font-size: Tema.cuerpo; color: Tema.suave; wrap: word-wrap; }
+        HorizontalLayout { alignment: start; AboutSlint { width: 180px; } }
+    }
+}
